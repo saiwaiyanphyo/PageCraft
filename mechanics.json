@@ -1,0 +1,266 @@
+{
+ "version": 1,
+ "values": [
+  {
+   "name": "app name",
+   "group": "branding",
+   "value": "pagecraft",
+   "source": "person's request (round 2)"
+  },
+  {
+   "name": "app icon",
+   "group": "branding",
+   "value": "ram head on teal (person's picture)",
+   "source": "attachments/picture-1.png"
+  },
+  {
+   "name": "original is a web installer",
+   "group": "original",
+   "value": true,
+   "source": "function 0x401d40 (download URL picker), evidence ev_9ce42f6a"
+  },
+  {
+   "name": "tool count",
+   "group": "toolbox",
+   "value": 15,
+   "estimated": true
+  },
+  {
+   "name": "appearance default",
+   "group": "appearance",
+   "value": "follow system (mode 2)",
+   "source": "function 0x4045a0"
+  },
+  {
+   "name": "appearance modes",
+   "group": "appearance",
+   "value": "0 light, 1 dark, 2 system",
+   "source": "function 0x4045a0, strings 0x4839a0/0x4839cc"
+  },
+  {
+   "name": "dark switch",
+   "group": "appearance",
+   "value": "-dark or /dark",
+   "source": "function 0x4045a0, strings 0x483988/0x483994"
+  },
+  {
+   "name": "light switch",
+   "group": "appearance",
+   "value": "-light or /light",
+   "source": "function 0x4045a0, strings 0x4839ac/0x4839bc"
+  },
+  {
+   "name": "background top",
+   "group": "appearance",
+   "value": "#FFFFFF light / #262626 dark",
+   "source": "HTML resource 0x4beb70"
+  },
+  {
+   "name": "background bottom",
+   "group": "appearance",
+   "value": "#EEEEEE light / #1C1C1C dark",
+   "source": "HTML resource 0x4beb70"
+  },
+  {
+   "name": "text colour",
+   "group": "appearance",
+   "value": "#333333 light / #DDDDDD dark",
+   "source": "HTML resource 0x4beb70"
+  },
+  {
+   "name": "accent colour",
+   "group": "branding",
+   "value": "#307887 light / #5BA3B2 dark",
+   "estimated": true
+  },
+  {
+   "name": "size KB/MB threshold",
+   "group": "size text",
+   "value": 1048576,
+   "unit": "bytes",
+   "source": "function 0x402460 (cmp 0x100000)"
+  },
+  {
+   "name": "size divisor",
+   "group": "size text",
+   "value": 1024,
+   "source": "constant 0.0009765625 at 0x48b660, used by 0x402460"
+  },
+  {
+   "name": "size decimals",
+   "group": "size text",
+   "value": 2,
+   "source": "formats 0x483618 %.2f KB/s, 0x483604 %.2f MB/s"
+  },
+  {
+   "name": "size unknown text",
+   "group": "size text",
+   "value": "?",
+   "source": "function 0x402460, string 0x483600"
+  },
+  {
+   "name": "processor builds",
+   "group": "platform",
+   "value": "arm64 + x86_64 in one app",
+   "source": "function 0x401d40 (adapted from per-processor download)"
+  },
+  {
+   "name": "original installer window",
+   "group": "original",
+   "value": "800x500 at 96 dpi (not used)",
+   "source": "function 0x4045a0 (0x320 x 0x1F4)"
+  },
+  {
+   "name": "right-to-left languages",
+   "group": "original",
+   "value": "ar fa he iw ur ps sd ug yi dv (not used, English only)",
+   "source": "function 0x4045a0, strings 0x4839d8-0x483a20"
+  },
+  {
+   "name": "tool groups",
+   "group": "toolbox",
+   "value": "Combine & split, Optimize, Convert, Security, Edit",
+   "estimated": true
+  },
+  {
+   "name": "merge accepts pictures",
+   "group": "merge",
+   "value": true,
+   "estimated": true
+  },
+  {
+   "name": "split modes",
+   "group": "split",
+   "value": "every page, every N pages, page groups",
+   "estimated": true
+  },
+  {
+   "name": "page list syntax",
+   "group": "pages",
+   "value": "1-3, 5, 8-, last",
+   "estimated": true
+  },
+  {
+   "name": "rotate steps",
+   "group": "rotate",
+   "value": 90,
+   "unit": "degrees",
+   "estimated": true
+  },
+  {
+   "name": "compress light",
+   "group": "compress",
+   "value": "re-save pictures as JPEG, keep text",
+   "estimated": true
+  },
+  {
+   "name": "compress balanced resolution",
+   "group": "compress",
+   "value": 150,
+   "unit": "dpi",
+   "estimated": true
+  },
+  {
+   "name": "compress balanced JPEG quality",
+   "group": "compress",
+   "value": 0.7,
+   "estimated": true
+  },
+  {
+   "name": "compress strong resolution",
+   "group": "compress",
+   "value": 96,
+   "unit": "dpi",
+   "estimated": true
+  },
+  {
+   "name": "compress strong JPEG quality",
+   "group": "compress",
+   "value": 0.5,
+   "estimated": true
+  },
+  {
+   "name": "compress never returns a bigger file",
+   "group": "compress",
+   "value": true,
+   "estimated": true
+  },
+  {
+   "name": "pictures to PDF default page size",
+   "group": "convert",
+   "value": "A4",
+   "estimated": true
+  },
+  {
+   "name": "pictures to PDF default margin",
+   "group": "convert",
+   "value": 20,
+   "unit": "pt",
+   "estimated": true
+  },
+  {
+   "name": "PDF to pictures default resolution",
+   "group": "convert",
+   "value": 150,
+   "unit": "dpi",
+   "estimated": true
+  },
+  {
+   "name": "PDF to pictures formats",
+   "group": "convert",
+   "value": "PNG, JPEG",
+   "estimated": true
+  },
+  {
+   "name": "watermark default text",
+   "group": "watermark",
+   "value": "CONFIDENTIAL",
+   "estimated": true
+  },
+  {
+   "name": "watermark default size",
+   "group": "watermark",
+   "value": 64,
+   "unit": "pt",
+   "estimated": true
+  },
+  {
+   "name": "watermark default opacity",
+   "group": "watermark",
+   "value": 0.25,
+   "estimated": true
+  },
+  {
+   "name": "page number default style",
+   "group": "page numbers",
+   "value": "Page 1 of 9",
+   "estimated": true
+  },
+  {
+   "name": "page number margin",
+   "group": "page numbers",
+   "value": 24,
+   "unit": "pt",
+   "estimated": true
+  },
+  {
+   "name": "output folder default",
+   "group": "files",
+   "value": "same folder as the first file",
+   "estimated": true
+  },
+  {
+   "name": "existing files overwritten",
+   "group": "files",
+   "value": false,
+   "estimated": true
+  },
+  {
+   "name": "window size",
+   "group": "window",
+   "value": "1120x740",
+   "unit": "pt",
+   "estimated": true
+  }
+ ]
+}

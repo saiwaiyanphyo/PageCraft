@@ -1,0 +1,8 @@
+# Build output (made again by build.sh)
+build/
+/pagecraft
+/pdftoolbox
+# Test pictures and self-test files
+shots/
+.DS_Store
+.build/
