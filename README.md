@@ -14,6 +14,9 @@ sh build.sh
 
 This makes `build/pagecraft.app` (works on Apple-chip and Intel Macs). Drag it into Applications.
 
+To make an installer disk image, run `sh make-dmg.sh`: it writes `build/pagecraft.dmg`.
+The app isn't notarized by Apple, so the first time, right-click pagecraft in Applications and choose Open.
+
 ## Options
 
 - `-dark` / `-light` — force an appearance for this run (otherwise it follows the system, or View › Appearance)
