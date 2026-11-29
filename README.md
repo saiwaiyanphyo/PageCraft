@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="Resources/icon.png" alt="pagecraft logo" width="220">
+</div>
+
 # pagecraft
 
 A Mac app with 15 PDF tools in one window: merge, split, organize pages, extract, remove, rotate,
