@@ -63,7 +63,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         if let t = options.tool { state.tool = t }
         if !options.files.isEmpty {
-            if let t = options.tool, t != .organize { state.session(t).add(options.files) }
+            if let t = options.tool, case .editor? = t.spec?.screen { state.pendingFile = options.files.first }
+            else if let t = options.tool, !t.opensOrganizer { state.session(t).add(options.files) }
             else { state.openFiles(options.files) }
         }
 
@@ -191,6 +192,11 @@ let options = LaunchOptions(CommandLine.arguments)
 
 if let i = CommandLine.arguments.firstIndex(of: "--make-iconset"), i + 1 < CommandLine.arguments.count {
     exit(AppIcon.writeIconset(to: URL(fileURLWithPath: CommandLine.arguments[i + 1])) ? 0 : 1)
+}
+
+if let i = CommandLine.arguments.firstIndex(of: "--selftest-features"), i + 1 < CommandLine.arguments.count {
+    _ = NSApplication.shared
+    exit(FeatureSelfTest.run(in: URL(fileURLWithPath: CommandLine.arguments[i + 1])) ? 0 : 1)
 }
 
 if let dir = options.selftest {

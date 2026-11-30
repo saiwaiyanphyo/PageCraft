@@ -22,6 +22,8 @@
     <string>13.4</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>pagecraft uses the camera to photograph papers and turn them into PDFs.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>CFBundleDocumentTypes</key>

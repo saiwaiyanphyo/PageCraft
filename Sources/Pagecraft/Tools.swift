@@ -4,51 +4,102 @@ import SwiftUI
 
 enum ToolCategory: String, CaseIterable, Identifiable {
     case all = "All tools"
-    case combine = "Combine & split"
-    case optimize = "Optimize"
-    case convert = "Convert"
-    case security = "Security"
+    case create = "Create"
+    case invoices = "Invoices"
     case edit = "Edit"
+    case organize = "Organize"
+    case optimize = "Optimize & repair"
+    case security = "Security & privacy"
+    case view = "View & check"
+    case convertTo = "Convert to PDF"
+    case convertFrom = "Convert from PDF"
+    case images = "Convert images"
+    case desktop = "Desktop"
     var id: String { rawValue }
 
     var symbol: String {
         switch self {
         case .all: return "square.grid.2x2"
-        case .combine: return "square.on.square"
-        case .optimize: return "gauge.with.dots.needle.33percent"
-        case .convert: return "arrow.triangle.2.circlepath"
-        case .security: return "lock.shield"
+        case .create: return "plus.square.on.square"
+        case .invoices: return "doc.text.below.ecg"
         case .edit: return "pencil.and.outline"
+        case .organize: return "square.on.square"
+        case .optimize: return "wrench.and.screwdriver"
+        case .security: return "lock.shield"
+        case .view: return "eye"
+        case .convertTo: return "arrow.right.doc.on.clipboard"
+        case .convertFrom: return "arrow.up.doc"
+        case .images: return "photo.stack"
+        case .desktop: return "desktopcomputer"
         }
     }
 }
 
-enum InputKind { case pdf, images, both }
+enum InputKind: Equatable {
+    case pdf, images, both
+    /// Files with these extensions (lower case, without the dot).
+    case files([String])
+    /// The tool makes something new and takes no files.
+    case none
+}
 
 enum Tool: String, CaseIterable, Identifiable {
+    // The first fifteen tools (their own option screens).
     case merge, split, organize, extract, remove, rotate, compress
     case imagesToPDF, pdfToImages, extractText
     case protect, unlock
     case watermark, pageNumbers, metadata
+    // Create
+    case createPDF, writePDF, cameraPDF, straighten, webToPDF, collage, card, formCreate, jobApplication, qrCode
+    // Invoices
+    case invoice, invoiceVisual, eInvoice, pdfToEInvoice, eInvoiceToPDF, eInvoiceValidate
+    // Edit
+    case editPDF, annotate, fillForm, makeFillable, overlay, crop, pageSize, pdfInfo
+    // Organize
+    case assemble, nUp, printPDF, booklet, poster, halve, bookmarks, extractImages, copyText
+    // Optimize & repair
+    case grayscale, invert, webOptimize, ocr, repair, rasterize, flatten
+    // Security & privacy
+    case sign, redact, stripMetadata, passwordGen
+    // View & check
+    case viewPDF, compare, searchPDFs, checkPDFA, verifySignatures
+    // Convert to PDF
+    case convertToPDF, wordToPDF, powerPointToPDF, excelToPDF, publisherToPDF, jpgToPDF, pngToPDF, webpToPDF, heicToPDF
+    case svgToPDF, tiffToPDF, docxToPDF, pptxToPDF, xlsxToPDF, docToPDF, pptToPDF, xlsToPDF, odtToPDF, odgToPDF
+    case odsToPDF, odpToPDF, textToPDF, rtfToPDF, epubToPDF, psToPDF, markdownToPDF, pubToPDF, emlToPDF, htmlToPDF
+    // Convert from PDF
+    case convertFromPDF, pdfToWord, pdfToPowerPoint, pdfToExcel, pdfToJPG, pdfToPNG, pdfToSVG, pdfToTIFF
+    case pdfToDOCX, pdfToPPTX, pdfToXLSX, pdfToODT, pdfToODS, pdfToODP, pdfToRTF, pdfToEPUB, pdfToHTML, pdfToMarkdown
+    // Convert images
+    case compressImages, heicToJPG, heicToPNG, webpToJPG, webpToPNG, svgToJPG, svgToPNG
+    // Desktop
+    case printMenu
     var id: String { rawValue }
+
+    /// The declarative description of every tool added after the first fifteen.
+    var spec: FeatureSpec? { FeatureCatalog.specs[self] }
+
+    /// Tools that open the page organizer instead of a files-and-options screen.
+    var opensOrganizer: Bool { self == .organize || self == .assemble }
 
     var title: String {
         switch self {
-        case .merge: return "Merge PDFs"
+        case .merge: return "Merge PDF"
         case .split: return "Split PDF"
-        case .organize: return "Organize pages"
-        case .extract: return "Extract pages"
-        case .remove: return "Remove pages"
-        case .rotate: return "Rotate pages"
+        case .organize: return "Rearrange PDF pages"
+        case .extract: return "Extract PDF pages"
+        case .remove: return "Remove PDF pages"
+        case .rotate: return "Rotate PDF pages"
         case .compress: return "Compress PDF"
-        case .imagesToPDF: return "Pictures to PDF"
-        case .pdfToImages: return "PDF to pictures"
-        case .extractText: return "PDF to text"
-        case .protect: return "Protect with password"
+        case .imagesToPDF: return "Images to PDF"
+        case .pdfToImages: return "PDF to Images"
+        case .extractText: return "PDF to Text"
+        case .protect: return "Protect PDF"
         case .unlock: return "Unlock PDF"
         case .watermark: return "Add watermark"
         case .pageNumbers: return "Add page numbers"
-        case .metadata: return "Edit document info"
+        case .metadata: return "Change PDF document information"
+        default: return spec?.title ?? rawValue
         }
     }
 
@@ -69,6 +120,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .watermark: return "Stamp text like DRAFT across every page"
         case .pageNumbers: return "Number the pages at the top or bottom"
         case .metadata: return "Change title, author, subject and keywords"
+        default: return spec?.subtitle ?? ""
         }
     }
 
@@ -89,6 +141,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .watermark: return "seal.fill"
         case .pageNumbers: return "number"
         case .metadata: return "info.circle.fill"
+        default: return spec?.symbol ?? "doc"
         }
     }
 
@@ -109,16 +162,20 @@ enum Tool: String, CaseIterable, Identifiable {
         case .watermark: return Color(red: 0.70, green: 0.45, blue: 0.20)
         case .pageNumbers: return Color(red: 0.30, green: 0.55, blue: 0.45)
         case .metadata: return Color(red: 0.50, green: 0.50, blue: 0.62)
+        default: return spec?.color ?? Theme.accent
         }
     }
 
-    var category: ToolCategory {
+    /// The groups a tool is listed in, as in the original (some tools sit in two groups).
+    var categories: [ToolCategory] {
         switch self {
-        case .merge, .split, .organize, .extract, .remove: return .combine
-        case .compress, .rotate: return .optimize
-        case .imagesToPDF, .pdfToImages, .extractText: return .convert
-        case .protect, .unlock: return .security
-        case .watermark, .pageNumbers, .metadata: return .edit
+        case .merge, .split, .organize, .extract, .remove, .rotate: return [.organize]
+        case .compress: return [.optimize]
+        case .imagesToPDF: return [.create, .convertTo]
+        case .pdfToImages, .extractText: return [.convertFrom]
+        case .protect, .unlock: return [.security]
+        case .watermark, .pageNumbers, .metadata: return [.edit]
+        default: return spec?.categories ?? [.create]
         }
     }
 
@@ -126,7 +183,9 @@ enum Tool: String, CaseIterable, Identifiable {
         switch self {
         case .merge: return .both
         case .imagesToPDF: return .images
-        default: return .pdf
+        case .split, .organize, .extract, .remove, .rotate, .compress, .pdfToImages, .extractText,
+             .protect, .unlock, .watermark, .pageNumbers, .metadata: return .pdf
+        default: return spec?.accepts ?? .pdf
         }
     }
 
@@ -147,6 +206,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .pageNumbers: return "Add numbers"
         case .metadata: return "Save info"
         case .organize: return "Save"
+        default: return spec?.action ?? "Start"
         }
     }
 }
@@ -194,9 +254,22 @@ enum RunStatus: Equatable {
     case failure(String)
 }
 
-final class ToolSession: ObservableObject {
+final class ToolSession: NSObject, ObservableObject {
     let tool: Tool
-    init(tool: Tool) { self.tool = tool }
+    init(tool: Tool) {
+        self.tool = tool
+        super.init()
+        for o in tool.spec?.options ?? [] where !o.key.isEmpty { values[o.key] = o.value }
+    }
+
+    /// Option values of the tools described by a FeatureSpec, by option key.
+    @Published var values: [String: String] = [:]
+    /// A hand-drawn signature (Sign PDF).
+    @Published var signature: NSImage?
+    /// Text a tool reports (PDF info, search results, checks, passwords...).
+    @Published var report: String?
+    /// The newest result shown in the preview (live-preview tools).
+    @Published var previewURL: URL?
 
     @Published var files: [InputFile] = []
     @Published var isWorking = false
@@ -242,6 +315,8 @@ final class ToolSession: ObservableObject {
         case .pdf: return PDFOps.isPDF(url)
         case .images: return PDFOps.isImage(url)
         case .both: return PDFOps.isPDF(url) || PDFOps.isImage(url)
+        case .files(let exts): return exts.contains(url.pathExtension.lowercased())
+        case .none: return false
         }
     }
 
@@ -263,7 +338,14 @@ final class ToolSession: ObservableObject {
             metaTitle = info.title; metaAuthor = info.author; metaSubject = info.subject; metaKeywords = info.keywords
         }
         if !rejected.isEmpty {
-            let kind = tool.accepts == .images ? "pictures" : (tool.accepts == .pdf ? "PDF files" : "PDFs or pictures")
+            let kind: String
+            switch tool.accepts {
+            case .images: kind = "pictures"
+            case .pdf: kind = "PDF files"
+            case .both: kind = "PDFs or pictures"
+            case .files(let exts): kind = exts.prefix(8).map { "." + $0 }.joined(separator: " ") + " files"
+            case .none: kind = "no files"
+            }
             status = .failure("This tool takes \(kind). Skipped: \(rejected.joined(separator: ", "))")
         } else {
             status = nil
@@ -283,12 +365,13 @@ final class ToolSession: ObservableObject {
     }
 
     var effectiveFolder: URL? {
-        outputFolder ?? files.first?.url.deletingLastPathComponent()
+        outputFolder ?? files.first?.url.deletingLastPathComponent() ?? FeatureContext.defaultFolder
     }
 
     var folderLabel: String {
         if let f = outputFolder { return f.lastPathComponent }
         if let f = files.first?.url.deletingLastPathComponent() { return "Same folder (\(f.lastPathComponent))" }
+        if tool.accepts == .none { return FeatureContext.defaultFolder.lastPathComponent }
         return "Same folder as the files"
     }
 
@@ -311,6 +394,7 @@ final class ToolSession: ObservableObject {
     }
 
     func run() {
+        if tool.spec != nil { runFeature(); return }
         if let problem = validate() { status = .failure(problem); return }
         guard let folder = effectiveFolder else { return }
         isWorking = true
@@ -440,7 +524,7 @@ struct Job {
                 let d = out(f, " - info")
                 try PDFOps.setInfo(f.url, title: metaTitle, author: metaAuthor, subject: metaSubject, keywords: metaKeywords, to: d)
                 outs.append(d)
-            case .merge, .imagesToPDF, .organize:
+            default:
                 break
             }
         }

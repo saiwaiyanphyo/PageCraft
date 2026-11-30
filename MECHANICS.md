@@ -40,6 +40,24 @@ the function that holds it.
 
 Cards #FFFFFF / #2E2E2E, borders #DDDDDD / #3A3A3A, secondary text #6E6E6E / #9A9A9A.
 
+## Feature list (from the person, round 4)
+
+The person supplied the original's full feature list (11 groups, about 140 entries). pagecraft has 119 tools
+in the same groups. Every listed feature has a tool except the ones below; where a format needs software macOS
+lacks, the tool explains what to install.
+
+| Left out or limited | Why |
+|---|---|
+| PDF to PDF/A | Making certified PDF/A needs colour profiles and font handling PDFKit can't produce; *Check PDF/A* reads and checks the basics instead |
+| Set PDF viewer preferences | PDFKit can't write a PDF's viewer settings |
+| UDF to PDF, OFD to PDF | No converter for these formats exists on macOS (not even LibreOffice) |
+| PowerPoint, PPT, PPTX, XLS, Publisher, PUB, ODP, ODG to PDF | Work when the free LibreOffice is installed; macOS can't read them by itself |
+| PS to PDF | Works when the free Ghostscript is installed; macOS 14+ removed its PostScript converter |
+| PDF printer | macOS already has *Save as PDF*; pagecraft adds “Open in pagecraft” to the Print window's PDF menu |
+| PDF reader | *View as PDF* opens PDFs and shows other files as PDFs |
+
+Values chosen for the new tools are listed in mechanics.json, all marked estimated.
+
 ## Tools (all estimated — not inside the installer)
 
 | Value | Setting |

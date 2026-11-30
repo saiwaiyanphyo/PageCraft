@@ -4,9 +4,15 @@
 
 # pagecraft
 
-A Mac app with 15 PDF tools in one window: merge, split, organize pages, extract, remove, rotate,
-compress, pictures to PDF, PDF to pictures, PDF to text, add or remove a password, watermark,
-page numbers and document info. Everything runs on your Mac; nothing is uploaded.
+A Mac app with 119 PDF tools in one window, in eleven groups: Create, Invoices, Edit, Organize,
+Optimize & repair, Security & privacy, View & check, Convert to PDF, Convert from PDF, Convert images
+and Desktop. It merges, splits, edits, annotates, fills forms, signs, redacts, recognises text in scans
+(OCR), compares, creates invoices and e-invoices (EN 16931), and converts between PDF and Word,
+OpenDocument, Excel, PowerPoint, EPUB, Markdown, HTML, e-mail and picture formats. Everything runs on
+your Mac; nothing is uploaded (except Webpage to PDF, which loads the page).
+
+Optional helpers: [LibreOffice](https://www.libreoffice.org) for PowerPoint, XLS and Publisher files,
+and Ghostscript (`brew install ghostscript`) for PostScript.
 
 ## Build
 
@@ -24,7 +30,8 @@ The app isn't notarized by Apple, so the first time, right-click pagecraft in Ap
 ## Options
 
 - `-dark` / `-light` — force an appearance for this run (otherwise it follows the system, or View › Appearance)
-- `--selftest <folder>` — run every tool on sample files
+- `--selftest <folder>` — test the first fifteen tools on sample files
+- `--selftest-features <folder>` — test every other tool on generated sample files
 - `--screenshot <file.png>` — save a picture of the window and quit
 
 See `MECHANICS.md` for the values and rules the app uses.

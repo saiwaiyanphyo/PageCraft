@@ -41,6 +41,8 @@ final class AppState: ObservableObject {
     @Published var category: ToolCategory = .all
     @Published var search = ""
     @Published var homeDropTarget = false
+    /// A file for the viewer or editor to open when it appears.
+    var pendingFile: URL?
     private var sessions: [Tool: ToolSession] = [:]
     let organizer = OrganizerModel()
 
@@ -54,7 +56,7 @@ final class AppState: ObservableObject {
     var visibleTools: [Tool] {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         return Tool.allCases.filter { t in
-            (category == .all || t.category == category) &&
+            (category == .all || !q.isEmpty || t.categories.contains(category)) &&
                 (q.isEmpty || t.title.lowercased().contains(q) || t.subtitle.lowercased().contains(q))
         }
     }
@@ -81,8 +83,12 @@ struct RootView: View {
             ZStack {
                 Theme.canvasGradient
                 if let tool = state.tool {
-                    if tool == .organize {
+                    if tool.opensOrganizer {
                         OrganizerView(model: state.organizer)
+                    } else if case .editor(let mode)? = tool.spec?.screen {
+                        EditorScreen(tool: tool, mode: mode).id(tool)
+                    } else if case .camera? = tool.spec?.screen {
+                        CameraScreen(tool: tool).id(tool)
                     } else {
                         ToolScreen(session: state.session(tool))
                             .id(tool)
@@ -138,24 +144,26 @@ struct Sidebar: View {
                 if !q.isEmpty { state.tool = nil }
             }
 
-            SectionLabel("Tools")
-            ForEach(ToolCategory.allCases) { cat in
-                SidebarRow(symbol: cat.symbol, title: cat.rawValue,
-                           count: cat == .all ? Tool.allCases.count : Tool.allCases.filter { $0.category == cat }.count,
-                           selected: state.tool == nil && state.category == cat) {
-                    state.category = cat
-                    state.tool = nil
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    SectionLabel("Tools")
+                    ForEach(ToolCategory.allCases) { cat in
+                        SidebarRow(symbol: cat.symbol, title: cat.rawValue,
+                                   count: cat == .all ? Tool.allCases.count : Tool.allCases.filter { $0.categories.contains(cat) }.count,
+                                   selected: state.tool == nil && state.category == cat) {
+                            state.category = cat
+                            state.tool = nil
+                        }
+                    }
+
+                    SectionLabel("Quick start").padding(.top, 12)
+                    ForEach([Tool.merge, .compress, .editPDF, .convertToPDF], id: \.self) { t in
+                        SidebarRow(symbol: t.symbol, title: t.title, count: nil, selected: state.tool == t, tint: t.color) {
+                            state.tool = t
+                        }
+                    }
                 }
             }
-
-            SectionLabel("Quick start").padding(.top, 12)
-            ForEach([Tool.merge, .compress, .organize], id: \.self) { t in
-                SidebarRow(symbol: t.symbol, title: t.title, count: nil, selected: state.tool == t, tint: t.color) {
-                    state.tool = t
-                }
-            }
-
-            Spacer()
 
             HStack(alignment: .top, spacing: 8) {
                 Image(systemName: "checkmark.shield.fill").foregroundColor(Color(red: 0.2, green: 0.62, blue: 0.35))
@@ -244,9 +252,26 @@ struct HomeView: View {
                     Text("No tool matches that search.").foregroundColor(Theme.subtle).padding(.top, 20)
                 }
 
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 230, maximum: 400), spacing: 14)], spacing: 14) {
-                    ForEach(state.visibleTools) { tool in
-                        ToolTile(tool: tool) { state.tool = tool }
+                if state.category == .all && state.search.isEmpty {
+                    ForEach(ToolCategory.allCases.filter { $0 != .all }) { cat in
+                        let tools = Tool.allCases.filter { $0.categories.first == cat }
+                        if !tools.isEmpty {
+                            HStack(spacing: 8) {
+                                Image(systemName: cat.symbol).foregroundColor(Theme.subtle)
+                                Text(cat.rawValue).font(.system(size: 16, weight: .semibold))
+                                Text("\(tools.count)").font(.system(size: 12)).foregroundColor(Theme.subtle)
+                            }
+                            .padding(.top, 6)
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 230, maximum: 400), spacing: 14)], spacing: 14) {
+                                ForEach(tools) { tool in ToolTile(tool: tool) { state.tool = tool } }
+                            }
+                        }
+                    }
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 230, maximum: 400), spacing: 14)], spacing: 14) {
+                        ForEach(state.visibleTools) { tool in
+                            ToolTile(tool: tool) { state.tool = tool }
+                        }
                     }
                 }
             }
@@ -315,6 +340,7 @@ struct ToolTile: View {
                 ToolIcon(tool: tool)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tool.title).font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.text)
+                        .lineLimit(1).minimumScaleFactor(0.78).truncationMode(.tail)
                     Text(tool.subtitle)
                         .font(.system(size: 12))
                         .foregroundColor(Theme.subtle)
@@ -325,7 +351,7 @@ struct ToolTile: View {
                 Spacer(minLength: 0)
             }
             .padding(15)
-            .frame(maxWidth: .infinity, minHeight: 84, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 84, maxHeight: 84, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(hover ? tool.color.opacity(0.6) : Theme.border, lineWidth: hover ? 1.5 : 1))
             .shadow(color: .black.opacity(hover ? 0.08 : 0.03), radius: hover ? 8 : 3, y: hover ? 3 : 1)
@@ -441,8 +467,19 @@ struct ToolScreen: View {
             Rectangle().fill(Theme.border).frame(height: 1)
 
             HStack(alignment: .top, spacing: 18) {
-                FileListPanel(session: session)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Group {
+                    if tool.accepts == .none {
+                        CreatedPanel(session: session)
+                    } else if let report = session.report {
+                        VStack(spacing: 14) {
+                            FileListPanel(session: session).frame(maxHeight: 220)
+                            ReportPanel(text: report)
+                        }
+                    } else {
+                        FileListPanel(session: session)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 OptionsPanel(session: session)
                     .frame(width: 320)
             }
@@ -463,6 +500,8 @@ struct FileListPanel: View {
         case .pdf: return [.pdf]
         case .images: return [.image]
         case .both: return [.pdf, .image]
+        case .files(let exts): return exts.compactMap { UTType(filenameExtension: $0) }
+        case .none: return []
         }
     }
 
@@ -471,6 +510,10 @@ struct FileListPanel: View {
         case .pdf: return "Drop PDF files here"
         case .images: return "Drop pictures here (JPEG, PNG, HEIC…)"
         case .both: return "Drop PDFs and pictures here"
+        case .files(let exts):
+            let shown = exts.prefix(6).map { $0.uppercased() }.joined(separator: ", ")
+            return "Drop \(shown)\(exts.count > 6 ? "…" : "") files here"
+        case .none: return ""
         }
     }
 
@@ -634,13 +677,18 @@ struct OptionsPanel: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(PrimaryButtonStyle(color: session.files.isEmpty ? Color.gray.opacity(0.55) : session.tool.color))
+            .buttonStyle(PrimaryButtonStyle(color: session.files.isEmpty && session.tool.accepts != .none ? Color.gray.opacity(0.55) : session.tool.color))
             .disabled(session.isWorking)
             .keyboardShortcut(.return, modifiers: [.command])
             .padding(14)
         }
         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
+        .onAppear { session.refreshPreview() }
+        .onChange(of: session.values) { _ in
+            NSObject.cancelPreviousPerformRequests(withTarget: session, selector: #selector(ToolSession.previewSoon), object: nil)
+            session.perform(#selector(ToolSession.previewSoon), with: nil, afterDelay: 0.4)
+        }
     }
 
     @ViewBuilder var toolOptions: some View {
@@ -771,6 +819,8 @@ struct OptionsPanel: View {
             }
         case .organize:
             EmptyView()
+        default:
+            GenericOptions(session: session)
         }
     }
 }

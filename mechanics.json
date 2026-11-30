@@ -20,16 +20,149 @@
    "source": "function 0x401d40 (download URL picker), evidence ev_9ce42f6a"
   },
   {
-   "name": "tool count",
-   "group": "toolbox",
-   "value": 15,
-   "estimated": true
-  },
-  {
    "name": "appearance default",
    "group": "appearance",
    "value": "follow system (mode 2)",
    "source": "function 0x4045a0"
+  },
+  {
+   "name": "tool count",
+   "group": "toolbox",
+   "value": 119,
+   "source": "feature list the person provided (round 4); built-in tools for each listed feature that macOS can do"
+  },
+  {
+   "name": "tool groups",
+   "group": "toolbox",
+   "value": "Create, Invoices, Edit, Organize, Optimize & repair, Security & privacy, View & check, Convert to PDF, Convert from PDF, Convert images, Desktop",
+   "source": "feature list the person provided (round 4)"
+  },
+  {
+   "name": "tools listed in two groups",
+   "group": "toolbox",
+   "value": "Images to PDF (Create, Convert to PDF); Flatten PDF (Optimize, Security)",
+   "source": "feature list the person provided (round 4)"
+  },
+  {
+   "name": "office formats needing LibreOffice",
+   "group": "convert",
+   "value": "ppt pptx pps ppsx odp odg xls pub",
+   "estimated": true
+  },
+  {
+   "name": "PostScript converter",
+   "group": "convert",
+   "value": "Ghostscript when installed (macOS 14+ has no built-in PS filter)",
+   "estimated": true
+  },
+  {
+   "name": "OCR resolution",
+   "group": "ocr",
+   "value": 300,
+   "unit": "dpi",
+   "estimated": true
+  },
+  {
+   "name": "OCR engine",
+   "group": "ocr",
+   "value": "Apple Vision, accurate level, language correction on",
+   "estimated": true
+  },
+  {
+   "name": "raster tools default resolution",
+   "group": "optimize",
+   "value": 200,
+   "unit": "dpi",
+   "estimated": true
+  },
+  {
+   "name": "raster JPEG quality",
+   "group": "optimize",
+   "value": 0.82,
+   "estimated": true
+  },
+  {
+   "name": "redacted pages resolution",
+   "group": "security",
+   "value": 200,
+   "unit": "dpi",
+   "estimated": true
+  },
+  {
+   "name": "signature default width",
+   "group": "security",
+   "value": 55,
+   "unit": "mm",
+   "estimated": true
+  },
+  {
+   "name": "password generator default length",
+   "group": "security",
+   "value": 16,
+   "estimated": true
+  },
+  {
+   "name": "e-invoice format",
+   "group": "invoices",
+   "value": "UN/CEFACT CII, EN 16931 profile (urn:cen.eu:en16931:2017)",
+   "estimated": true
+  },
+  {
+   "name": "default VAT",
+   "group": "invoices",
+   "value": 19,
+   "unit": "%",
+   "estimated": true
+  },
+  {
+   "name": "compare grid",
+   "group": "view",
+   "value": "120x160 sample, 4px cells",
+   "estimated": true
+  },
+  {
+   "name": "pages per sheet choices",
+   "group": "organize",
+   "value": "2, 4, 6, 8, 9, 16",
+   "estimated": true
+  },
+  {
+   "name": "poster overlap default",
+   "group": "organize",
+   "value": 10,
+   "unit": "mm",
+   "estimated": true
+  },
+  {
+   "name": "booklet padding",
+   "group": "organize",
+   "value": "blank pages to a multiple of 4",
+   "estimated": true
+  },
+  {
+   "name": "QR quiet zone",
+   "group": "create",
+   "value": 4,
+   "unit": "modules",
+   "estimated": true
+  },
+  {
+   "name": "straighten detection",
+   "group": "create",
+   "value": "Vision rectangles, confidence 0.75, min size 0.3; pages with real text are left as they are",
+   "estimated": true
+  },
+  {
+   "name": "compress images default",
+   "group": "images",
+   "value": "JPG 75%, longest side 2400 px, never larger than the original",
+   "estimated": true
+  },
+  {
+   "name": "PDF to Excel columns",
+   "group": "convert",
+   "value": "split at tabs or 2+ spaces",
+   "estimated": true
   },
   {
    "name": "appearance modes",
@@ -115,12 +248,6 @@
    "group": "original",
    "value": "ar fa he iw ur ps sd ug yi dv (not used, English only)",
    "source": "function 0x4045a0, strings 0x4839d8-0x483a20"
-  },
-  {
-   "name": "tool groups",
-   "group": "toolbox",
-   "value": "Combine & split, Optimize, Convert, Security, Edit",
-   "estimated": true
   },
   {
    "name": "merge accepts pictures",
