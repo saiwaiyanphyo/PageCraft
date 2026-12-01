@@ -103,9 +103,13 @@ extension AppIcon {
         g.move(to: CGPoint(x: 386, y: y)); g.addLine(to: CGPoint(x: 366, y: y + 13)); g.addLine(to: CGPoint(x: 366, y: y - 13))
         g.closePath(); g.fillPath()
         PDFWriter.appKit(g) {
-            let note = NSAttributedString(string: "First time: right-click pagecraft in Applications and choose Open.", attributes: [
-                .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor(white: 0.45, alpha: 1)])
-            note.draw(at: CGPoint(x: (w - note.size().width) / 2, y: 34))
+            let lines = ["First time only: open pagecraft once, then go to System Settings › Privacy & Security",
+                         "and click “Open Anyway”. See “If pagecraft won't open” for details."]
+            for (k, line) in lines.enumerated() {
+                let note = NSAttributedString(string: line, attributes: [
+                    .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor(white: 0.42, alpha: 1)])
+                note.draw(at: CGPoint(x: (w - note.size().width) / 2, y: 42 - CGFloat(k) * 16))
+            }
         }
         guard let img = g.makeImage(),
               let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { return false }

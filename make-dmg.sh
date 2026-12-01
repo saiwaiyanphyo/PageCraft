@@ -19,13 +19,19 @@ cp -R build/pagecraft.app "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
 build/pagecraft --make-dmg-background "$STAGE/.background/background.png"
 cat > "$STAGE/If pagecraft won't open.txt" <<'TXT'
-pagecraft isn't from the App Store, so the first time macOS may say it can't check it.
+pagecraft isn't from the App Store and isn't registered with Apple, so the first time
+macOS says it can't check it. That's expected; here's how to open it (only once):
 
-1. Drag pagecraft into Applications.
-2. In Applications, right-click (or Control-click) pagecraft and choose Open, then Open again.
+1. Drag pagecraft into the Applications folder.
+2. Open pagecraft from Applications. macOS shows a warning; click Done (or Cancel).
+3. Open System Settings › Privacy & Security, scroll down to Security and click
+   "Open Anyway" next to pagecraft. Confirm with your password or Touch ID.
+4. pagecraft opens. From now on it opens normally.
 
-If macOS still refuses: open System Settings › Privacy & Security, scroll down and
-click "Open Anyway" next to pagecraft. You only need to do this once.
+On macOS 14 (Sonoma) and older you can instead right-click pagecraft in Applications,
+choose Open, then click Open again.
+
+pagecraft needs macOS 13.4 or later and runs on Apple-chip and Intel Macs.
 TXT
 
 # A writable image first, so Finder can store the window layout.
