@@ -75,6 +75,45 @@ enum AppIcon {
     }
 }
 
+extension AppIcon {
+    /// The installer window's background: 640×400 points, drawn at 2× for sharp screens.
+    static func writeDMGBackground(to url: URL) -> Bool {
+        let scale: CGFloat = 2, w: CGFloat = 640, h: CGFloat = 400
+        guard let g = CGContext(data: nil, width: Int(w * scale), height: Int(h * scale), bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        g.scaleBy(x: scale, y: scale)
+        // the original's light gradient (#FFFFFF to #EEEEEE)
+        let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                              colors: [CGColor(gray: 1, alpha: 1), CGColor(gray: 0.933, alpha: 1)] as CFArray, locations: [0, 1])!
+        g.drawLinearGradient(grad, start: CGPoint(x: 0, y: h), end: CGPoint(x: 0, y: 0), options: [])
+        let teal = NSColor(srgbRed: 0.19, green: 0.47, blue: 0.53, alpha: 1)
+        PDFWriter.appKit(g) {
+            let title = NSAttributedString(string: "Install pagecraft", attributes: [
+                .font: NSFont.systemFont(ofSize: 22, weight: .bold), .foregroundColor: NSColor(white: 0.2, alpha: 1)])
+            title.draw(at: CGPoint(x: (w - title.size().width) / 2, y: h - 58))
+            let sub = NSAttributedString(string: "Drag the ram onto the Applications folder", attributes: [
+                .font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor(white: 0.4, alpha: 1)])
+            sub.draw(at: CGPoint(x: (w - sub.size().width) / 2, y: h - 82))
+        }
+        // arrow between the two icons (Finder places them at x 160 and 480, y 200 from the top)
+        g.setStrokeColor(teal.cgColor); g.setFillColor(teal.cgColor)
+        g.setLineWidth(5); g.setLineCap(.round)
+        let y = h - 200
+        g.move(to: CGPoint(x: 258, y: y)); g.addLine(to: CGPoint(x: 370, y: y)); g.strokePath()
+        g.move(to: CGPoint(x: 386, y: y)); g.addLine(to: CGPoint(x: 366, y: y + 13)); g.addLine(to: CGPoint(x: 366, y: y - 13))
+        g.closePath(); g.fillPath()
+        PDFWriter.appKit(g) {
+            let note = NSAttributedString(string: "First time: right-click pagecraft in Applications and choose Open.", attributes: [
+                .font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor(white: 0.45, alpha: 1)])
+            note.draw(at: CGPoint(x: (w - note.size().width) / 2, y: 34))
+        }
+        guard let img = g.makeImage(),
+              let dest = CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil) else { return false }
+        CGImageDestinationAddImage(dest, img, [kCGImagePropertyDPIWidth: 144, kCGImagePropertyDPIHeight: 144] as CFDictionary)
+        return CGImageDestinationFinalize(dest)
+    }
+}
+
 /// The small logo at the top of the sidebar.
 struct AppMark: View {
     var size: CGFloat = 34

@@ -190,6 +190,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
 let options = LaunchOptions(CommandLine.arguments)
 
+if let i = CommandLine.arguments.firstIndex(of: "--make-dmg-background"), i + 1 < CommandLine.arguments.count {
+    exit(AppIcon.writeDMGBackground(to: URL(fileURLWithPath: CommandLine.arguments[i + 1])) ? 0 : 1)
+}
+
 if let i = CommandLine.arguments.firstIndex(of: "--make-iconset"), i + 1 < CommandLine.arguments.count {
     exit(AppIcon.writeIconset(to: URL(fileURLWithPath: CommandLine.arguments[i + 1])) ? 0 : 1)
 }
