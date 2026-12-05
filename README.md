@@ -1,7 +1,7 @@
 <div align="center">
   <img src="Resources/icon.png" alt="pagecraft logo" width="160">
 
-  # pagecraft
+  # pageCraft
 
   **119 PDF tools. One window. Nothing leaves your Mac.**
 
