@@ -29,7 +29,25 @@ struct GenericOptions: View {
     @ViewBuilder func row(_ o: OptionSpec) -> some View {
         switch o.kind {
         case .info:
-            Hint(o.hint ?? "")
+            let parts = (o.hint ?? "").split(separator: "|", maxSplits: 1).map(String.init)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(spacing: 7) {
+                    Image(systemName: "info.circle").font(.system(size: 11.5)).foregroundColor(Theme.subtle)
+                    if parts.count == 2 {
+                        Text(parts[0]).font(.system(size: 12, weight: .semibold)).foregroundColor(Theme.text)
+                    } else {
+                        Text(parts.first ?? "").font(.system(size: 11.5)).foregroundColor(Theme.subtle)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if parts.count == 2 {
+                    Text(parts[1]).font(.system(size: 11.5)).foregroundColor(Theme.subtle)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Theme.raised.opacity(0.55)))
         case .toggle:
             VStack(alignment: .leading, spacing: 4) {
                 Toggle(o.label, isOn: Binding(get: { session.values[o.key] == "1" }, set: { session.values[o.key] = $0 ? "1" : "0" }))
@@ -69,6 +87,7 @@ struct GenericOptions: View {
                 ForEach(choices, id: \.self) { Text($0).tag($0) }
             }
             .labelsHidden()
+            .frame(maxWidth: .infinity)
         case .signature:
             SignaturePad(session: session)
         case .toggle, .info:
@@ -223,12 +242,11 @@ struct CreatedPanel: View {
                 ReportPanel(text: r)
             } else {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12).fill(Theme.card)
-                    RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.border, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-                    VStack(spacing: 10) {
-                        Image(systemName: session.tool.symbol).font(.system(size: 34, weight: .light)).foregroundColor(session.tool.color)
-                        Text("Fill in the options, then press “\(session.tool.actionTitle)”.")
-                            .font(.system(size: 13)).foregroundColor(Theme.subtle)
+                    RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.dash, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                    VStack(spacing: 0) {
+                        ToolIcon(tool: session.tool, size: 50).padding(.bottom, 14)
+                        Text("Fill in the options on the right").font(.system(size: 15, weight: .semibold))
+                        Text("then press “\(session.tool.actionTitle)”.").font(.system(size: 12.5)).foregroundColor(Theme.subtle).padding(.top, 4)
                     }
                 }
             }
@@ -492,25 +510,14 @@ struct EditorScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 14) {
-                Button { state.tool = nil } label: { HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("All tools") } }
-                    .buttonStyle(SecondaryButtonStyle())
-                ToolIcon(tool: tool, size: 38)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tool.title).font(.system(size: 20, weight: .bold))
-                    Text(model.url?.lastPathComponent ?? tool.subtitle).font(.system(size: 12)).foregroundColor(Theme.subtle)
-                }
-                Spacer()
+            ToolHeader(title: tool.title, subtitle: model.url?.lastPathComponent ?? tool.subtitle) {
                 Button { if let u = FilePicker.pick(types: types, multiple: false).first { model.open(u) } } label: {
                     Label("Open…", systemImage: "folder")
                 }.buttonStyle(SecondaryButtonStyle())
             }
-            .padding(.horizontal, 24).padding(.vertical, 16)
-            .background(Theme.card)
-            Rectangle().fill(Theme.border).frame(height: 1)
             if model.doc != nil { toolbar; Rectangle().fill(Theme.border).frame(height: 1) }
             if model.doc == nil {
-                drop.padding(24)
+                drop.padding(26)
             } else {
                 HStack(spacing: 0) {
                     ThumbnailRep(model: model).frame(width: 130)
@@ -525,7 +532,7 @@ struct EditorScreen: View {
                     Spacer()
                 }
                 .padding(.horizontal, 20).padding(.vertical, 9)
-                .background(Theme.card)
+                .background(Theme.panel)
                 .overlay(Rectangle().fill(Theme.border).frame(height: 1), alignment: .top)
             }
         }
@@ -538,17 +545,41 @@ struct EditorScreen: View {
         }
     }
 
+    /// What this screen can do, shown under the button (reference picture-15).
+    var features: [(String, String)] {
+        switch model.mode {
+        case .edit: return [("textformat", "Add text"), ("square", "Shapes"), ("eraser", "Cover up")]
+        case .annotate: return [("highlighter", "Highlight"), ("underline", "Underline"), ("note.text", "Notes")]
+        case .fill: return [("character.cursor.ibeam", "Text fields"), ("checkmark.square", "Tick boxes"), ("list.bullet", "Lists")]
+        case .reader: return [("magnifyingglass", "Search"), ("doc.richtext", "Other files as PDF"), ("printer", "Print")]
+        case .copy: return [("text.cursor", "Select text"), ("doc.on.clipboard", "Copy all")]
+        }
+    }
+
     var drop: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 12).fill(targetedFlag.on ? tool.color.opacity(0.06) : Theme.card)
-            RoundedRectangle(cornerRadius: 12).strokeBorder(targetedFlag.on ? tool.color : Theme.border,
-                                                            style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-            VStack(spacing: 10) {
-                Image(systemName: tool.symbol).font(.system(size: 34, weight: .light)).foregroundColor(tool.color)
-                Text(model.mode == .reader ? "Drop a PDF or another document here" : "Drop a PDF here").font(.system(size: 14, weight: .semibold))
+            RoundedRectangle(cornerRadius: 10).fill(targetedFlag.on ? Theme.accent.opacity(0.06) : Color.clear)
+            RoundedRectangle(cornerRadius: 10).strokeBorder(targetedFlag.on ? Theme.accent : Theme.dash,
+                                                            style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+            VStack(spacing: 0) {
+                ToolIcon(tool: tool, size: 50).padding(.bottom, 14)
+                Text(model.mode == .reader ? "Drop a PDF or another document here" : "Drop a PDF here")
+                    .font(.system(size: 15, weight: .semibold))
+                Text("or choose from your Mac").font(.system(size: 12.5)).foregroundColor(Theme.subtle).padding(.top, 4)
                 Button("Choose a file…") { if let u = FilePicker.pick(types: types, multiple: false).first { model.open(u) } }
-                    .buttonStyle(PrimaryButtonStyle(color: tool.color))
-                if let m = model.message { Text(m).font(.system(size: 12)).foregroundColor(.orange) }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.top, 18)
+                HStack(spacing: 18) {
+                    ForEach(features, id: \.1) { f in
+                        HStack(spacing: 5) {
+                            Image(systemName: f.0).font(.system(size: 11))
+                            Text(f.1).font(.system(size: 12))
+                        }
+                        .foregroundColor(Theme.faint)
+                    }
+                }
+                .padding(.top, 22)
+                if let m = model.message { Text(m).font(.system(size: 12)).foregroundColor(.orange).padding(.top, 14) }
             }
         }
     }
@@ -586,13 +617,13 @@ struct EditorScreen: View {
             Spacer()
             if model.mode != .reader && model.mode != .copy {
                 Button { model.save() } label: { Text("Save…").frame(minWidth: 70) }
-                    .buttonStyle(PrimaryButtonStyle(color: tool.color))
+                    .buttonStyle(PrimaryButtonStyle())
                     .keyboardShortcut("s", modifiers: [.command])
             }
         }
         .buttonStyle(SecondaryButtonStyle())
-        .padding(.horizontal, 16).padding(.vertical, 8)
-        .background(Theme.card)
+        .padding(.horizontal, 20).padding(.vertical, 9)
+        .background(Theme.panel)
     }
 }
 
@@ -699,15 +730,7 @@ struct CameraScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: 14) {
-                Button { model.stop(); state.tool = nil } label: { HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("All tools") } }
-                    .buttonStyle(SecondaryButtonStyle())
-                ToolIcon(tool: tool, size: 38)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tool.title).font(.system(size: 20, weight: .bold))
-                    Text(tool.subtitle).font(.system(size: 12)).foregroundColor(Theme.subtle)
-                }
-                Spacer()
+            ToolHeader(title: tool.title, subtitle: tool.subtitle, back: { model.stop() }) {
                 if model.cameras.count > 1 {
                     Picker("", selection: $model.cameraID) {
                         ForEach(model.cameras, id: \.uniqueID) { Text($0.localizedName).tag($0.uniqueID) }
@@ -715,8 +738,7 @@ struct CameraScreen: View {
                     .onChange(of: model.cameraID) { _ in model.configure() }
                 }
             }
-            .padding(.horizontal, 24).padding(.vertical, 16).background(Theme.card)
-            Rectangle().fill(Theme.border).frame(height: 1)
+
             HStack(spacing: 18) {
                 CameraPreview(session: model.session)
                     .background(Color.black)
@@ -724,7 +746,7 @@ struct CameraScreen: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Toggle("Find and straighten the paper", isOn: $model.straighten).font(.system(size: 12))
                     Button { model.capture() } label: { Label("Take photo", systemImage: "camera.fill").frame(maxWidth: .infinity) }
-                        .buttonStyle(PrimaryButtonStyle(color: tool.color))
+                        .buttonStyle(PrimaryButtonStyle())
                         .keyboardShortcut(" ", modifiers: [])
                     Text("Pages").font(.system(size: 12, weight: .semibold)).foregroundColor(Theme.subtle)
                     ScrollView {

@@ -153,7 +153,6 @@ struct OrganizerView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
-            Rectangle().fill(Theme.border).frame(height: 1)
             toolbar
             Rectangle().fill(Theme.border).frame(height: 1)
             ZStack {
@@ -174,29 +173,15 @@ struct OrganizerView: View {
     }
 
     var header: some View {
-        HStack(spacing: 14) {
-            Button { state.tool = nil } label: {
-                HStack(spacing: 4) { Image(systemName: "chevron.left"); Text("All tools") }
-            }
-            .buttonStyle(SecondaryButtonStyle())
-            ToolIcon(tool: .organize, size: 38)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Tool.organize.title).font(.system(size: 20, weight: .bold))
-                Text("Drag pages to reorder. Click to select, ⇧ or ⌘ to pick several.")
-                    .font(.system(size: 12)).foregroundColor(Theme.subtle)
-            }
-            Spacer()
+        ToolHeader(title: Tool.organize.title, subtitle: "Drag pages to reorder. Click to select, ⇧ or ⌘ to pick several.") {
             Button("Save selected…") { model.save(selectedOnly: true) }
                 .buttonStyle(SecondaryButtonStyle())
                 .disabled(model.selection.isEmpty)
             Button("Save as PDF…") { model.save() }
-                .buttonStyle(PrimaryButtonStyle(color: model.pages.isEmpty ? Color.gray.opacity(0.55) : Tool.organize.color))
+                .buttonStyle(PrimaryButtonStyle(dimmed: model.pages.isEmpty))
                 .disabled(model.pages.isEmpty)
                 .keyboardShortcut("s", modifiers: [.command])
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 16)
-        .background(Theme.card)
     }
 
     var toolbar: some View {
@@ -231,7 +216,7 @@ struct OrganizerView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 9)
-        .background(Theme.card)
+        .background(Theme.panel)
     }
 
     var emptyState: some View {
@@ -243,7 +228,7 @@ struct OrganizerView: View {
             Text("Pages from every file appear here so you can put them in order.")
                 .font(.system(size: 12)).foregroundColor(Theme.subtle)
             Button("Choose files…") { model.add(FilePicker.pick(types: [.pdf, .image], multiple: true)) }
-                .buttonStyle(PrimaryButtonStyle(color: Tool.organize.color))
+                .buttonStyle(PrimaryButtonStyle())
         }
     }
 
@@ -274,7 +259,7 @@ struct OrganizerView: View {
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                     .buttonStyle(SecondaryButtonStyle())
                 Button("Open") { NSWorkspace.shared.open(url) }
-                    .buttonStyle(PrimaryButtonStyle(color: Tool.organize.color))
+                    .buttonStyle(PrimaryButtonStyle())
             } else if let msg = model.message {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.orange)
                 Text(msg).font(.system(size: 13)).lineLimit(2)
@@ -292,7 +277,7 @@ struct OrganizerView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
-        .background(Theme.card)
+        .background(Theme.panel)
         .overlay(Rectangle().fill(Theme.border).frame(height: 1), alignment: .top)
     }
 }

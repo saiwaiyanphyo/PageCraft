@@ -64,9 +64,10 @@ enum Tool: String, CaseIterable, Identifiable {
     // View & check
     case viewPDF, compare, searchPDFs, checkPDFA, verifySignatures
     // Convert to PDF
-    case convertToPDF, wordToPDF, powerPointToPDF, excelToPDF, publisherToPDF, jpgToPDF, pngToPDF, webpToPDF, heicToPDF
+    case wordToPDF, powerPointToPDF, excelToPDF, jpgToPDF, pngToPDF, webpToPDF, heicToPDF
     case svgToPDF, tiffToPDF, docxToPDF, pptxToPDF, xlsxToPDF, docToPDF, pptToPDF, xlsToPDF, odtToPDF, odgToPDF
     case odsToPDF, odpToPDF, textToPDF, rtfToPDF, epubToPDF, psToPDF, markdownToPDF, pubToPDF, emlToPDF, htmlToPDF
+    case publisherToPDF, convertToPDF
     // Convert from PDF
     case convertFromPDF, pdfToWord, pdfToPowerPoint, pdfToExcel, pdfToJPG, pdfToPNG, pdfToSVG, pdfToTIFF
     case pdfToDOCX, pdfToPPTX, pdfToXLSX, pdfToODT, pdfToODS, pdfToODP, pdfToRTF, pdfToEPUB, pdfToHTML, pdfToMarkdown
@@ -86,10 +87,10 @@ enum Tool: String, CaseIterable, Identifiable {
         switch self {
         case .merge: return "Merge PDF"
         case .split: return "Split PDF"
-        case .organize: return "Rearrange PDF pages"
-        case .extract: return "Extract PDF pages"
-        case .remove: return "Remove PDF pages"
-        case .rotate: return "Rotate PDF pages"
+        case .organize: return "Rearrange pages"
+        case .extract: return "Extract pages"
+        case .remove: return "Remove pages"
+        case .rotate: return "Rotate pages"
         case .compress: return "Compress PDF"
         case .imagesToPDF: return "Images to PDF"
         case .pdfToImages: return "PDF to Images"
@@ -98,7 +99,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .unlock: return "Unlock PDF"
         case .watermark: return "Add watermark"
         case .pageNumbers: return "Add page numbers"
-        case .metadata: return "Change PDF document information"
+        case .metadata: return "Change document info"
         default: return spec?.title ?? rawValue
         }
     }

@@ -26,6 +26,50 @@
    "source": "function 0x4045a0"
   },
   {
+   "name": "window size",
+   "group": "window",
+   "value": "1440x900",
+   "unit": "pt",
+   "source": "reference pictures 1-18 (person's UI design)"
+  },
+  {
+   "name": "sidebar width",
+   "group": "window",
+   "value": 232,
+   "unit": "pt",
+   "source": "reference pictures 1-18 (person's UI design) (picture-18)"
+  },
+  {
+   "name": "dark background",
+   "group": "appearance",
+   "value": "#141414 main, #171717 sidebar, #181818 options panel",
+   "source": "reference pictures 1-18 (person's UI design)"
+  },
+  {
+   "name": "dark text",
+   "group": "appearance",
+   "value": "#EDEDED titles, #8E8E8E descriptions",
+   "source": "reference pictures 1-18 (person's UI design)"
+  },
+  {
+   "name": "accent colour",
+   "group": "appearance",
+   "value": "#6CB6CA (dark) / #2F7E8E (light), dark text on teal buttons",
+   "source": "reference pictures 1-18 (person's UI design)"
+  },
+  {
+   "name": "tool list layout",
+   "group": "appearance",
+   "value": "3 columns, line icons, thin dividers; two lines on All tools, one line on group pages",
+   "source": "reference pictures 1-18 (person's UI design)"
+  },
+  {
+   "name": "light theme",
+   "group": "appearance",
+   "value": "same layout in light greys (#FAFAFA main)",
+   "estimated": true
+  },
+  {
    "name": "tool count",
    "group": "toolbox",
    "value": 119,
@@ -181,30 +225,6 @@
    "group": "appearance",
    "value": "-light or /light",
    "source": "function 0x4045a0, strings 0x4839ac/0x4839bc"
-  },
-  {
-   "name": "background top",
-   "group": "appearance",
-   "value": "#FFFFFF light / #262626 dark",
-   "source": "HTML resource 0x4beb70"
-  },
-  {
-   "name": "background bottom",
-   "group": "appearance",
-   "value": "#EEEEEE light / #1C1C1C dark",
-   "source": "HTML resource 0x4beb70"
-  },
-  {
-   "name": "text colour",
-   "group": "appearance",
-   "value": "#333333 light / #DDDDDD dark",
-   "source": "HTML resource 0x4beb70"
-  },
-  {
-   "name": "accent colour",
-   "group": "branding",
-   "value": "#307887 light / #5BA3B2 dark",
-   "estimated": true
   },
   {
    "name": "size KB/MB threshold",
@@ -380,13 +400,6 @@
    "name": "existing files overwritten",
    "group": "files",
    "value": false,
-   "estimated": true
-  },
-  {
-   "name": "window size",
-   "group": "window",
-   "value": "1120x740",
-   "unit": "pt",
    "estimated": true
   }
  ]

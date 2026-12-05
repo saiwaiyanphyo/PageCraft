@@ -16,18 +16,19 @@ enum ConvertTo {
             .choice("paper", "Page size", ["Document's own", "A4", "US Letter", "A3", "A5"]),
             .toggle("combine", "Join everything into one PDF", false),
         ]
-        if exts.contains("ps") {
-            opts.append(.info(ghostscript == nil
-                ? "PostScript is converted with Ghostscript (free; brew install ghostscript). It isn't installed on this Mac yet."
-                : "PostScript is converted with Ghostscript, found on this Mac."))
-        }
-        if exts.contains(where: { officeOnly.contains($0) }) {
-            opts.append(.info(LibreOffice.path == nil
-                ? "These files are converted with LibreOffice (free, from libreoffice.org). It isn't installed on this Mac yet."
-                : "These files are converted with LibreOffice, found on this Mac."))
+        let needsOffice = exts.contains(where: { officeOnly.contains($0) }), needsPS = exts.contains("ps")
+        if needsOffice || needsPS {
+            var parts: [String] = []
+            if needsOffice { parts.append("Office files need LibreOffice") }
+            if needsPS { parts.append("PostScript needs Ghostscript") }
+            let missing = (needsOffice && LibreOffice.path == nil) || (needsPS && ghostscript == nil)
+            let both = parts.count == 2
+            let tail = missing ? (both ? "Both are free and not installed yet." : "It's free and not installed yet.")
+                               : (both ? "Both are installed." : "It's installed.")
+            opts.append(.info("Optional helpers|" + parts.joined(separator: ", ") + ". " + tail))
         }
         return FeatureSpec(title: title, subtitle: sub, symbol: symbol, color: Palette.convertTo, categories: cats,
-                           accepts: .files(exts), action: "Convert to PDF", options: opts + extra, run: run)
+                           accepts: .files(exts), action: "Convert", options: opts + extra, run: run)
     }
 
     static let specs: [Tool: FeatureSpec] = [

@@ -34,7 +34,7 @@ enum SecurityOps {
             ],
             run: redact),
         .stripMetadata: FeatureSpec(
-            title: "Remove PDF metadata", subtitle: "Delete author, title, dates and other hidden details",
+            title: "Remove metadata", subtitle: "Delete author, title, dates and other hidden details",
             symbol: "eye.slash", color: Palette.security, categories: [.security], action: "Remove metadata",
             options: [.toggle("annotations", "Also remove comments and notes", false)],
             run: strip),
@@ -261,7 +261,7 @@ enum CheckOps {
             options: [.info("Reads the PDF/A claim and checks the basics (fonts embedded, no password, metadata). Full certification needs a dedicated validator.")],
             run: checkPDFA),
         .verifySignatures: FeatureSpec(
-            title: "Verify PDF signatures", subtitle: "Check digital signatures and whether the file changed since",
+            title: "Verify signatures", subtitle: "Check digital signatures and whether the file changed since",
             symbol: "checkmark.shield", color: Palette.view, categories: [.view], action: "Verify", run: verify),
     ]
 

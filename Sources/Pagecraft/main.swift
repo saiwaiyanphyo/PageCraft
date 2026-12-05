@@ -10,6 +10,8 @@ struct LaunchOptions {
     /// Appearance chosen on the command line, as the original reads it (function 0x4045a0):
     /// "-dark" or "/dark" -> dark, "-light" or "/light" -> light, otherwise follow the system.
     var appearance: AppearanceMode?
+    /// Open on one group's page, e.g. `--category "Convert from PDF"`.
+    var category: ToolCategory?
 
     init(_ args: [String]) {
         var i = 1
@@ -22,6 +24,8 @@ struct LaunchOptions {
                 selftest = URL(fileURLWithPath: args[i + 1]); i += 1
             case "--tool" where i + 1 < args.count:
                 tool = Tool(rawValue: args[i + 1]); i += 1
+            case "--category" where i + 1 < args.count:
+                category = ToolCategory.allCases.first { $0.rawValue.lowercased() == args[i + 1].lowercased() }; i += 1
             case "-dark", "/dark", "--dark":
                 appearance = .dark
             case "-light", "/light", "--light":
@@ -48,7 +52,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         buildMenu()
         let root = RootView().environmentObject(state)
         let hosting = NSHostingView(rootView: root)
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1120, height: 740),
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: min(1440, (NSScreen.main?.visibleFrame.width ?? 1440) - 40), height: min(900, (NSScreen.main?.visibleFrame.height ?? 900) - 40)),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
                           backing: .buffered, defer: false)
         window.title = "pagecraft"
@@ -61,6 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.center()
         window.setFrameAutosaveName(options.screenshot == nil ? "MainWindow" : "")
 
+        if let c = options.category { state.category = c }
         if let t = options.tool { state.tool = t }
         if !options.files.isEmpty {
             if let t = options.tool, case .editor? = t.spec?.screen { state.pendingFile = options.files.first }

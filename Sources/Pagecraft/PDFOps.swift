@@ -90,6 +90,9 @@ enum CompressLevel: String, CaseIterable, Identifiable {
     case strong = "Strong — smallest file"
     var id: String { rawValue }
 
+    var shortTitle: String { self == .light ? "Light" : self == .balanced ? "Balanced" : "Strong" }
+    var detail: String { self == .light ? "Keep text sharp" : self == .balanced ? "Recommended" : "Smallest file" }
+
     var note: String {
         switch self {
         case .light: return "Shrinks pictures inside the PDF. Text stays selectable."

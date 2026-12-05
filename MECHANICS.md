@@ -28,6 +28,14 @@ the function that holds it.
 | Right-to-left languages | ar, fa, he, iw, ur, ps, sd, ug, yi, dv | `0x4045a0`, strings 0x4839d8–0x483a20 | Not used (English only) |
 | Licence text | German for `de`, English otherwise | `0x4045a0`, string 0x483a28, resources LICENSE_GERMAN.TXT / LICENSE_ENGLISH.TXT | Not used |
 
+## Look (from the person's 18 reference pictures)
+
+Dark, flat window 1440 × 900 pt: sidebar 232 pt (#171717) with line icons, counts and a ⌘K search; main area
+#141414; tool lists in three columns with thin dividers (two lines on *All tools*, one line on group pages);
+tool screens with a 64 pt header, dashed drop area and a 300 pt options panel (#181818); soft teal buttons
+(#6CB6CA, dark text). Names and short descriptions follow the pictures word for word. The light theme
+mirrors it in light greys (estimated). The sidebar logo stays the person's ram icon.
+
 ## Branding (from the person)
 
 | Value | Setting | Source |

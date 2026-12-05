@@ -14,7 +14,7 @@ enum OptimizeOps {
             options: [dpiChoice, .info("Pages are redrawn as greyscale pictures, so text can no longer be selected. Run PDF OCR afterwards if you need that.")],
             run: { c in try raster(c, suffix: " - greyscale") { $0.applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0]) } }),
         .invert: FeatureSpec(
-            title: "Invert PDF colors", subtitle: "White text on black, easier on the eyes",
+            title: "Invert colors", subtitle: "White text on black, easier on the eyes",
             symbol: "circle.righthalf.filled.inverse", color: Palette.optimize, categories: [.optimize], action: "Invert",
             options: [dpiChoice, .toggle("keepHue", "Keep colours' hue (only swap light and dark)", true)],
             run: { c in

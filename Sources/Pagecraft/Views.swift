@@ -7,29 +7,33 @@ import UniformTypeIdentifiers
 enum Theme {
     /// A colour with one value for Light and one for Dark appearance (the original's `light-dark(a, b)`).
     static func lightDark(_ light: UInt32, _ dark: UInt32) -> Color {
-        func ns(_ hex: UInt32) -> NSColor {
+        Color(nsColor: ns(light, dark))
+    }
+    static func ns(_ light: UInt32, _ dark: UInt32) -> NSColor {
+        func c(_ hex: UInt32) -> NSColor {
             NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
                     blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
         }
-        return Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? ns(dark) : ns(light)
-        })
+        return NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? c(dark) : c(light)
+        }
     }
 
-    static let accent = lightDark(0x307887, 0x5BA3B2)
-    // Original body background: vertical gradient light-dark(#FFFFFF,#262626) -> light-dark(#EEEEEE,#1C1C1C)  (resource 0x4beb70)
-    static let canvasTop = lightDark(0xFFFFFF, 0x262626)
-    static let canvasBottom = lightDark(0xEEEEEE, 0x1C1C1C)
-    static let canvas = lightDark(0xF7F7F7, 0x212121)
-    static var canvasGradient: LinearGradient {
-        LinearGradient(colors: [canvasTop, canvasBottom], startPoint: .top, endPoint: .bottom)
-    }
-    static let sidebar = lightDark(0xEEEEEE, 0x1C1C1C)
-    static let card = lightDark(0xFFFFFF, 0x2E2E2E)
-    static let border = lightDark(0xDDDDDD, 0x3A3A3A)
-    // Original text colour: light-dark(#333333,#DDDDDD)  (resource 0x4beb70)
-    static let text = lightDark(0x333333, 0xDDDDDD)
-    static let subtle = lightDark(0x6E6E6E, 0x9A9A9A)
+    // Measured from the reference pictures (dark) with a matching light version.
+    static let canvas = lightDark(0xFAFAFA, 0x141414)
+    static let sidebar = lightDark(0xF2F2F2, 0x171717)
+    static let panel = lightDark(0xF5F5F5, 0x181818)
+    static let card = lightDark(0xFFFFFF, 0x1B1B1B)
+    static let raised = lightDark(0xE9E9E9, 0x262626)
+    static let border = lightDark(0xE2E2E2, 0x2A2A2A)
+    static let dash = lightDark(0xCFCFCF, 0x343434)
+    static let text = lightDark(0x1E1E1E, 0xEDEDED)
+    static let subtle = lightDark(0x6E6E6E, 0x8E8E8E)
+    static let faint = lightDark(0x9A9A9A, 0x6B6B6B)
+    static let accent = lightDark(0x2F7E8E, 0x6CB6CA)
+    static let onAccent = lightDark(0xFFFFFF, 0x0D2A31)
+    static let online = Color(red: 0.24, green: 0.76, blue: 0.42)
+    static var canvasGradient: Color { canvas }
     /// Hover and pressed tints that work on both backgrounds.
     static let tint = Color.primary
 }
@@ -78,7 +82,7 @@ struct RootView: View {
     var body: some View {
         HStack(spacing: 0) {
             Sidebar()
-                .frame(width: 230)
+                .frame(width: 232)
             Rectangle().fill(Theme.border).frame(width: 1)
             ZStack {
                 Theme.canvasGradient
@@ -107,24 +111,24 @@ struct RootView: View {
 
 struct Sidebar: View {
     @EnvironmentObject var state: AppState
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                AppMark()
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("pagecraft").font(.system(size: 15, weight: .bold))
-                    Text("Your PDF workshop").font(.system(size: 11)).foregroundColor(Theme.subtle)
-                }
+                AppMark(size: 24)
+                Text("pagecraft").font(.system(size: 15, weight: .semibold))
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 20)
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
             .padding(.bottom, 16)
 
             HStack(spacing: 6) {
-                Image(systemName: "magnifyingglass").foregroundColor(Theme.subtle)
+                Image(systemName: "magnifyingglass").font(.system(size: 12)).foregroundColor(Theme.subtle)
                 TextField("Find a tool", text: $state.search)
                     .textFieldStyle(.plain)
+                    .font(.system(size: 13))
+                    .focused($searchFocused)
                     .onSubmit {
                         if let first = state.visibleTools.first { state.tool = first }
                     }
@@ -132,14 +136,17 @@ struct Sidebar: View {
                     Button { state.search = "" } label: {
                         Image(systemName: "xmark.circle.fill").foregroundColor(Theme.subtle)
                     }.buttonStyle(.plain)
+                } else {
+                    Text("⌘K").font(.system(size: 11)).foregroundColor(Theme.faint)
                 }
+                Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: [.command]).hidden().frame(width: 0)
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Theme.card))
+            .frame(height: 30)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.border))
-            .padding(.horizontal, 14)
-            .padding(.bottom, 14)
+            .padding(.horizontal, 11)
+            .padding(.bottom, 18)
             .onChange(of: state.search) { q in
                 if !q.isEmpty { state.tool = nil }
             }
@@ -148,7 +155,7 @@ struct Sidebar: View {
                 VStack(alignment: .leading, spacing: 0) {
                     SectionLabel("Tools")
                     ForEach(ToolCategory.allCases) { cat in
-                        SidebarRow(symbol: cat.symbol, title: cat.rawValue,
+                        SidebarRow(symbol: cat.lineSymbol, title: cat.rawValue,
                                    count: cat == .all ? Tool.allCases.count : Tool.allCases.filter { $0.categories.contains(cat) }.count,
                                    selected: state.tool == nil && state.category == cat) {
                             state.category = cat
@@ -156,23 +163,22 @@ struct Sidebar: View {
                         }
                     }
 
-                    SectionLabel("Quick start").padding(.top, 12)
+                    SectionLabel("Quick start").padding(.top, 20)
                     ForEach([Tool.merge, .compress, .editPDF, .convertToPDF], id: \.self) { t in
-                        SidebarRow(symbol: t.symbol, title: t.title, count: nil, selected: state.tool == t, tint: t.color) {
+                        SidebarRow(symbol: t == .editPDF ? "textformat" : (t == .convertToPDF ? "arrow.right.doc.on.clipboard" : t.lineSymbol),
+                                   title: t.title, count: nil, selected: state.tool == t) {
                             state.tool = t
                         }
                     }
                 }
             }
 
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "checkmark.shield.fill").foregroundColor(Color(red: 0.2, green: 0.62, blue: 0.35))
-                Text("Works offline. Your files never leave this Mac.")
-                    .font(.system(size: 11))
-                    .foregroundColor(Theme.subtle)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Circle().fill(Theme.online).frame(width: 7, height: 7)
+                Text("Offline · files stay on this Mac").font(.system(size: 11.5)).foregroundColor(Theme.faint)
             }
-            .padding(14)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Theme.sidebar)
@@ -184,10 +190,11 @@ struct SectionLabel: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text.uppercased())
-            .font(.system(size: 10, weight: .semibold))
-            .foregroundColor(Theme.subtle)
-            .padding(.horizontal, 18)
-            .padding(.bottom, 4)
+            .font(.system(size: 10.5, weight: .medium))
+            .tracking(0.7)
+            .foregroundColor(Theme.faint)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 6)
     }
 }
 
@@ -203,27 +210,25 @@ struct SidebarRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 9) {
+            HStack(spacing: 10) {
                 Image(systemName: symbol)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundColor(selected ? .white : (tint ?? Theme.subtle))
+                    .font(.system(size: 13, weight: .regular))
+                    .foregroundColor(selected ? Theme.accent : Theme.subtle)
                     .frame(width: 18)
-                Text(title).font(.system(size: 13, weight: selected ? .semibold : .regular))
+                Text(title).font(.system(size: 13)).foregroundColor(Theme.text)
                 Spacer()
                 if let c = count {
-                    Text("\(c)").font(.system(size: 11, weight: .medium))
-                        .foregroundColor(selected ? .white.opacity(0.85) : Theme.subtle)
+                    Text("\(c)").font(.system(size: 12)).foregroundColor(Theme.faint)
                 }
             }
-            .foregroundColor(selected ? .white : Theme.text)
             .padding(.horizontal, 10)
-            .padding(.vertical, 6)
+            .frame(height: 30)
             .background(RoundedRectangle(cornerRadius: 7)
-                .fill(selected ? Theme.accent : (hover ? Theme.tint.opacity(0.05) : Color.clear)))
+                .fill(selected ? Theme.raised : (hover ? Theme.raised.opacity(0.5) : Color.clear)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, 11)
         .onHover { hover = $0 }
     }
 }
@@ -235,48 +240,112 @@ struct HomeView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(state.search.isEmpty ? state.category.rawValue : "Results for “\(state.search)”")
-                        .font(.system(size: 24, weight: .bold))
-                    Text("Pick a tool, add your files, and save the result. Nothing is uploaded.")
-                        .font(.system(size: 13))
+            VStack(alignment: .leading, spacing: 0) {
+                let searching = !state.search.isEmpty
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(searching ? "Results for “\(state.search)”" : state.category.rawValue)
+                        .font(.system(size: 30, weight: .bold))
+                    Text(state.category == .all && !searching ? "Pick a tool, add your files, save the result. Nothing is uploaded."
+                         : searching ? "\(state.visibleTools.count) tools match."
+                         : state.category.intro(count: state.visibleTools.count))
+                        .font(.system(size: 15))
                         .foregroundColor(Theme.subtle)
                 }
+                .padding(.bottom, 32)
 
-                if state.category == .all && state.search.isEmpty {
-                    HomeDropBanner()
-                }
-
-                if state.visibleTools.isEmpty {
-                    Text("No tool matches that search.").foregroundColor(Theme.subtle).padding(.top, 20)
-                }
-
-                if state.category == .all && state.search.isEmpty {
+                if state.category == .all && !searching {
+                    HomeDropBanner().padding(.bottom, 34)
                     ForEach(ToolCategory.allCases.filter { $0 != .all }) { cat in
                         let tools = Tool.allCases.filter { $0.categories.first == cat }
                         if !tools.isEmpty {
-                            HStack(spacing: 8) {
-                                Image(systemName: cat.symbol).foregroundColor(Theme.subtle)
-                                Text(cat.rawValue).font(.system(size: 16, weight: .semibold))
-                                Text("\(tools.count)").font(.system(size: 12)).foregroundColor(Theme.subtle)
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(cat.rawValue).font(.system(size: 15, weight: .semibold))
+                                Text("\(tools.count)").font(.system(size: 13)).foregroundColor(Theme.faint)
                             }
-                            .padding(.top, 6)
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 230, maximum: 400), spacing: 14)], spacing: 14) {
-                                ForEach(tools) { tool in ToolTile(tool: tool) { state.tool = tool } }
-                            }
+                            .padding(.bottom, 12)
+                            ToolGrid(tools: tools, category: cat, twoLine: true)
+                                .padding(.bottom, 40)
                         }
                     }
+                } else if state.visibleTools.isEmpty {
+                    Text("No tool matches that search.").foregroundColor(Theme.subtle).padding(.top, 8)
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 230, maximum: 400), spacing: 14)], spacing: 14) {
-                        ForEach(state.visibleTools) { tool in
-                            ToolTile(tool: tool) { state.tool = tool }
+                    ToolGrid(tools: state.visibleTools, category: state.category, twoLine: false)
+                }
+            }
+            .padding(.leading, 64)
+            .padding(.trailing, 64)
+            .padding(.top, 52)
+            .padding(.bottom, 40)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// Three columns of tools separated by thin lines (reference pictures 1–12).
+struct ToolGrid: View {
+    @EnvironmentObject var state: AppState
+    let tools: [Tool]
+    let category: ToolCategory
+    let twoLine: Bool
+
+    var body: some View {
+        let rows = stride(from: 0, to: tools.count, by: 3).map { Array(tools[$0..<min($0 + 3, tools.count)]) }
+        VStack(spacing: 0) {
+            Rectangle().fill(Theme.border).frame(height: 1)
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(alignment: .center, spacing: 12) {
+                    ForEach(0..<3, id: \.self) { i in
+                        if i < row.count {
+                            ToolRow(tool: row[i], category: category, twoLine: twoLine) { state.tool = row[i] }
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                         }
                     }
                 }
+                Rectangle().fill(Theme.border).frame(height: 1)
             }
-            .padding(28)
         }
+    }
+}
+
+struct ToolRow: View {
+    let tool: Tool
+    let category: ToolCategory
+    let twoLine: Bool
+    let action: () -> Void
+    @StateObject private var hoverFlag = Flag()
+    private var hover: Bool { get { hoverFlag.on } nonmutating set { hoverFlag.on = newValue } }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: twoLine ? .top : .center, spacing: 14) {
+                Image(systemName: tool.lineSymbol)
+                    .font(.system(size: 15, weight: .regular))
+                    .foregroundColor(hover ? Theme.accent : Theme.subtle)
+                    .frame(width: 22)
+                    .padding(.top, twoLine ? 1 : 0)
+                if twoLine {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(tool.title).font(.system(size: 15, weight: .medium)).foregroundColor(Theme.text).lineLimit(1)
+                        Text(tool.listSubtitle).font(.system(size: 14)).foregroundColor(Theme.subtle).lineLimit(1)
+                    }
+                } else {
+                    Text(tool.title).font(.system(size: 14, weight: .medium)).foregroundColor(Theme.text)
+                        .lineLimit(1).fixedSize()
+                    Text(tool.shortSubtitle(in: category)).font(.system(size: 13)).foregroundColor(Theme.subtle)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, twoLine ? 15 : 11)
+            .frame(maxWidth: .infinity, minHeight: twoLine ? 72 : 44, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 6).fill(hover ? Theme.raised.opacity(0.45) : Color.clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
     }
 }
 
@@ -286,15 +355,13 @@ struct HomeDropBanner: View {
     private var targeted: Bool { targetedFlag.on }
 
     var body: some View {
-        HStack(spacing: 16) {
-            ZStack {
-                Circle().fill(Theme.accent.opacity(0.12)).frame(width: 52, height: 52)
-                Image(systemName: "tray.and.arrow.down.fill").font(.system(size: 22)).foregroundColor(Theme.accent)
-            }
+        HStack(spacing: 18) {
+            Image(systemName: "arrow.down.to.line").font(.system(size: 18, weight: .regular)).foregroundColor(Theme.subtle)
+                .frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
-                Text("Drop PDFs or pictures here").font(.system(size: 15, weight: .semibold))
+                Text("Drop PDFs or pictures here").font(.system(size: 15, weight: .medium))
                 Text("They open in the page organizer, where you can reorder, rotate, delete and save pages.")
-                    .font(.system(size: 12)).foregroundColor(Theme.subtle)
+                    .font(.system(size: 14)).foregroundColor(Theme.subtle)
             }
             Spacer()
             Button("Choose files…") {
@@ -303,10 +370,11 @@ struct HomeDropBanner: View {
             }
             .buttonStyle(PrimaryButtonStyle())
         }
-        .padding(18)
-        .background(RoundedRectangle(cornerRadius: 14).fill(targeted ? Theme.accent.opacity(0.06) : Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 14)
-            .strokeBorder(targeted ? Theme.accent : Theme.border, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
+        .background(RoundedRectangle(cornerRadius: 12).fill(targeted ? Theme.accent.opacity(0.07) : Theme.card.opacity(0.5)))
+        .overlay(RoundedRectangle(cornerRadius: 12)
+            .strokeBorder(targeted ? Theme.accent : Theme.dash, style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
         .onDrop(of: [UTType.fileURL], isTargeted: $targetedFlag.on) { providers in
             FileDrop.load(providers) { state.openFiles($0) }
             return true
@@ -314,15 +382,16 @@ struct HomeDropBanner: View {
     }
 }
 
+/// A tool's line icon in a soft round badge (drop zones and headers).
 struct ToolIcon: View {
     let tool: Tool
     var size: CGFloat = 42
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.27).fill(tool.color.opacity(0.13))
-            Image(systemName: tool.symbol)
-                .font(.system(size: size * 0.42, weight: .semibold))
-                .foregroundColor(tool.color)
+            Circle().fill(Theme.raised)
+            Image(systemName: tool.lineSymbol)
+                .font(.system(size: size * 0.40, weight: .regular))
+                .foregroundColor(Theme.text)
         }
         .frame(width: size, height: size)
     }
@@ -331,60 +400,83 @@ struct ToolIcon: View {
 struct ToolTile: View {
     let tool: Tool
     let action: () -> Void
-    @StateObject private var hoverFlag = Flag()
-    private var hover: Bool { get { hoverFlag.on } nonmutating set { hoverFlag.on = newValue } }
-
-    var body: some View {
-        Button(action: action) {
-            HStack(alignment: .top, spacing: 13) {
-                ToolIcon(tool: tool)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(tool.title).font(.system(size: 14, weight: .semibold)).foregroundColor(Theme.text)
-                        .lineLimit(1).minimumScaleFactor(0.78).truncationMode(.tail)
-                    Text(tool.subtitle)
-                        .font(.system(size: 12))
-                        .foregroundColor(Theme.subtle)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(15)
-            .frame(maxWidth: .infinity, minHeight: 84, maxHeight: 84, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(hover ? tool.color.opacity(0.6) : Theme.border, lineWidth: hover ? 1.5 : 1))
-            .shadow(color: .black.opacity(hover ? 0.08 : 0.03), radius: hover ? 8 : 3, y: hover ? 3 : 1)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { hover = $0 }
-    }
+    var body: some View { ToolRow(tool: tool, category: tool.categories.first ?? .all, twoLine: true, action: action) }
 }
 
 // MARK: - Buttons
 
+/// The soft teal button of the reference; `dimmed` when it can't be used yet.
 struct PrimaryButtonStyle: ButtonStyle {
-    var color: Color = Theme.accent
+    var color: Color? = nil
+    var dimmed = false
+    var wide = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 13, weight: .semibold))
-            .foregroundColor(.white)
+            .foregroundColor(dimmed ? Theme.onAccent.opacity(0.75) : Theme.onAccent)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(color.opacity(configuration.isPressed ? 0.8 : 1)))
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 24 : nil)
+            .background(RoundedRectangle(cornerRadius: 7).fill(Theme.accent.opacity(dimmed ? 0.4 : (configuration.isPressed ? 0.8 : 1))))
     }
 }
 
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12, weight: .medium))
+            .font(.system(size: 12.5, weight: .medium))
             .foregroundColor(Theme.text)
             .padding(.horizontal, 11)
             .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 7).fill(configuration.isPressed ? Theme.tint.opacity(0.08) : Theme.card))
+            .background(RoundedRectangle(cornerRadius: 7).fill(configuration.isPressed ? Theme.raised : Color.clear))
             .overlay(RoundedRectangle(cornerRadius: 7).stroke(Theme.border))
+    }
+}
+
+/// A filled grey button ("Choose files…" in the drop area).
+struct SoftButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 13, weight: .medium))
+            .foregroundColor(Theme.text)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: 7).fill(Theme.raised.opacity(configuration.isPressed ? 0.7 : 1)))
+    }
+}
+
+/// The thin header of every tool screen: back link, divider, title and description.
+struct ToolHeader<Trailing: View>: View {
+    @EnvironmentObject var state: AppState
+    let title: String
+    let subtitle: String
+    var back: () -> Void = {}
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 18) {
+                Button { back(); state.tool = nil } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "chevron.left").font(.system(size: 11, weight: .medium))
+                        Text("All tools").font(.system(size: 13))
+                    }
+                    .foregroundColor(Theme.subtle)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                Rectangle().fill(Theme.border).frame(width: 1, height: 30)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(size: 15, weight: .semibold))
+                    Text(subtitle).font(.system(size: 12)).foregroundColor(Theme.subtle).lineLimit(1)
+                }
+                Spacer()
+                trailing
+            }
+            .padding(.horizontal, 28)
+            .frame(height: 64)
+            Rectangle().fill(Theme.border).frame(height: 1)
+        }
     }
 }
 
@@ -446,27 +538,8 @@ struct ToolScreen: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 14) {
-                Button { state.tool = nil } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.left")
-                        Text("All tools")
-                    }
-                }
-                .buttonStyle(SecondaryButtonStyle())
-                ToolIcon(tool: tool, size: 38)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tool.title).font(.system(size: 20, weight: .bold))
-                    Text(tool.subtitle).font(.system(size: 12)).foregroundColor(Theme.subtle)
-                }
-                Spacer()
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 16)
-            .background(Theme.card)
-            Rectangle().fill(Theme.border).frame(height: 1)
-
-            HStack(alignment: .top, spacing: 18) {
+            ToolHeader(title: tool.title, subtitle: tool.subtitle) { EmptyView() }
+            HStack(alignment: .top, spacing: 0) {
                 Group {
                     if tool.accepts == .none {
                         CreatedPanel(session: session)
@@ -479,12 +552,12 @@ struct ToolScreen: View {
                         FileListPanel(session: session)
                     }
                 }
+                .padding(26)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Rectangle().fill(Theme.border).frame(width: 1)
                 OptionsPanel(session: session)
-                    .frame(width: 320)
+                    .frame(width: 300)
             }
-            .padding(20)
-
             ResultBar(session: session)
         }
     }
@@ -511,14 +584,23 @@ struct FileListPanel: View {
         case .images: return "Drop pictures here (JPEG, PNG, HEIC…)"
         case .both: return "Drop PDFs and pictures here"
         case .files(let exts):
-            let shown = exts.prefix(6).map { $0.uppercased() }.joined(separator: ", ")
-            return "Drop \(shown)\(exts.count > 6 ? "…" : "") files here"
+            if exts.count > 6 { return "Drop documents or pictures here" }
+            let shown = exts.prefix(4).map { $0.uppercased() }.joined(separator: " or ")
+            return "Drop \(shown) files here"
         case .none: return ""
         }
     }
 
+    /// Converters that take many formats show them under the button (reference picture-14).
+    var manyFormats: Bool {
+        if case .files(let exts) = session.tool.accepts { return exts.count > 6 }
+        return false
+    }
+    var formatsLine: String { "JPG · PNG · HEIC · WEBP · DOCX · XLSX · PPTX · EPUB · HTML and more" }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if !session.files.isEmpty {
             HStack {
                 Text("Files").font(.system(size: 13, weight: .semibold))
                 if !session.files.isEmpty {
@@ -538,21 +620,38 @@ struct FileListPanel: View {
                 }
                 .buttonStyle(SecondaryButtonStyle())
             }
+            }
 
             ZStack {
-                RoundedRectangle(cornerRadius: 12).fill(targeted ? session.tool.color.opacity(0.06) : Theme.card)
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(targeted ? session.tool.color : Theme.border,
-                                  style: StrokeStyle(lineWidth: 1.5, dash: session.files.isEmpty ? [6, 4] : []))
+                RoundedRectangle(cornerRadius: 10).fill(targeted ? Theme.accent.opacity(0.06) : Color.clear)
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(targeted ? Theme.accent : Theme.dash,
+                                  style: StrokeStyle(lineWidth: 1, dash: session.files.isEmpty ? [5, 4] : []))
                 if session.files.isEmpty {
-                    VStack(spacing: 10) {
-                        Image(systemName: "arrow.down.doc")
-                            .font(.system(size: 34, weight: .light))
-                            .foregroundColor(session.tool.color)
-                        Text(hint).font(.system(size: 14, weight: .semibold))
-                        Text("or").font(.system(size: 12)).foregroundColor(Theme.subtle)
-                        Button("Choose files…") { session.add(FilePicker.pick(types: types, multiple: true)) }
-                            .buttonStyle(PrimaryButtonStyle(color: session.tool.color))
+                    VStack(spacing: 0) {
+                        ZStack {
+                            Circle().fill(Theme.raised)
+                            Image(systemName: manyFormats ? "arrow.right.doc.on.clipboard" : "arrow.up.doc")
+                                .font(.system(size: 19)).foregroundColor(Theme.text)
+                        }
+                        .frame(width: 50, height: 50)
+                        .padding(.bottom, 14)
+                        Text(hint).font(.system(size: 15, weight: .semibold))
+                        Text(manyFormats ? "or choose from your Mac" : "Files stay on this Mac")
+                            .font(.system(size: 12.5)).foregroundColor(Theme.subtle).padding(.top, 4)
+                        Group {
+                            if manyFormats {
+                                Button("Choose files…") { session.add(FilePicker.pick(types: types, multiple: true)) }
+                                    .buttonStyle(PrimaryButtonStyle())
+                            } else {
+                                Button("Choose files…") { session.add(FilePicker.pick(types: types, multiple: true)) }
+                                    .buttonStyle(SoftButtonStyle())
+                            }
+                        }
+                        .padding(.top, 18)
+                        if manyFormats {
+                            Text(formatsLine).font(.system(size: 11.5)).foregroundColor(Theme.faint).padding(.top, 22)
+                        }
                     }
                 } else {
                     ScrollView {
@@ -627,9 +726,37 @@ struct OptionGroup<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: 12, weight: .semibold)).foregroundColor(Theme.subtle)
+            Text(title).font(.system(size: 12, weight: .medium)).foregroundColor(Theme.subtle)
             content
         }
+    }
+}
+
+/// One choice of a short list, with a second line (Compress PDF's levels, reference picture-13).
+struct ChoiceRow: View {
+    let title: String
+    let detail: String
+    let selected: Bool
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().stroke(selected ? Theme.text : Theme.faint, lineWidth: 1.2).frame(width: 16, height: 16)
+                    if selected { Circle().fill(Theme.text).frame(width: 16, height: 16)
+                        Circle().fill(Theme.panel).frame(width: 6, height: 6) }
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(.system(size: 13)).foregroundColor(Theme.text)
+                    Text(detail).font(.system(size: 11.5)).foregroundColor(Theme.subtle)
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 8).padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: 7).fill(selected ? Theme.raised : Color.clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -647,43 +774,45 @@ struct OptionsPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text("Options").font(.system(size: 13, weight: .semibold))
+                VStack(alignment: .leading, spacing: 18) {
                     toolOptions
-                    Rectangle().fill(Theme.border).frame(height: 1)
                     OptionGroup(title: "Save in") {
-                        HStack {
-                            Image(systemName: "folder").foregroundColor(Theme.subtle)
-                            Text(session.folderLabel).font(.system(size: 12)).lineLimit(1).truncationMode(.middle)
+                        HStack(spacing: 8) {
+                            Image(systemName: "folder").font(.system(size: 12)).foregroundColor(Theme.subtle)
+                            Text(session.outputFolder == nil && session.files.isEmpty && session.tool.accepts != .none
+                                 ? "Same folder as the files" : session.folderLabel)
+                                .font(.system(size: 13)).lineLimit(1).truncationMode(.middle)
                             Spacer()
-                            Button("Change…") { if let f = FilePicker.folder() { session.outputFolder = f } }
-                                .buttonStyle(SecondaryButtonStyle())
+                            Button(session.outputFolder == nil ? "Change…" : "Change…") {
+                                if let f = FilePicker.folder() { session.outputFolder = f }
+                            }
+                            .buttonStyle(.plain).font(.system(size: 13)).foregroundColor(Theme.accent)
                         }
                         if session.outputFolder != nil {
                             Button("Use the files' own folder") { session.outputFolder = nil }
-                                .buttonStyle(.link).font(.system(size: 11))
+                                .buttonStyle(.plain).font(.system(size: 11.5)).foregroundColor(Theme.subtle)
                         }
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 24)
             }
-            Rectangle().fill(Theme.border).frame(height: 1)
             Button {
                 session.run()
             } label: {
                 HStack {
-                    if session.isWorking { ProgressView().controlSize(.small).colorScheme(.dark) }
+                    if session.isWorking { ProgressView().controlSize(.small) }
                     Text(session.isWorking ? "Working…" : session.tool.actionTitle)
                 }
                 .frame(maxWidth: .infinity)
             }
-            .buttonStyle(PrimaryButtonStyle(color: session.files.isEmpty && session.tool.accepts != .none ? Color.gray.opacity(0.55) : session.tool.color))
+            .buttonStyle(PrimaryButtonStyle(dimmed: session.files.isEmpty && session.tool.accepts != .none, wide: true))
             .disabled(session.isWorking)
             .keyboardShortcut(.return, modifiers: [.command])
-            .padding(14)
+            .padding(.horizontal, 22)
+            .padding(.bottom, 22)
         }
-        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
+        .background(Theme.panel)
         .onAppear { session.refreshPreview() }
         .onChange(of: session.values) { _ in
             NSObject.cancelPreviousPerformRequests(withTarget: session, selector: #selector(ToolSession.previewSoon), object: nil)
@@ -695,8 +824,14 @@ struct OptionsPanel: View {
         switch session.tool {
         case .merge:
             OptionGroup(title: "New file name") {
-                TextField("Merged", text: $session.mergeName).textFieldStyle(.roundedBorder)
-                Hint("Pictures in the list become full pages.")
+                HStack(spacing: 4) {
+                    TextField("Merged", text: $session.mergeName).textFieldStyle(.plain).font(.system(size: 13))
+                    Text(".pdf").font(.system(size: 12)).foregroundColor(Theme.faint)
+                }
+                .padding(.horizontal, 10).frame(height: 32)
+                .background(RoundedRectangle(cornerRadius: 7).fill(Theme.canvas))
+                .overlay(RoundedRectangle(cornerRadius: 7).stroke(Theme.border))
+                Hint("Pictures become full pages")
             }
         case .split:
             OptionGroup(title: "How to split") {
@@ -731,9 +866,13 @@ struct OptionsPanel: View {
             }
         case .compress:
             OptionGroup(title: "Level") {
-                Picker("", selection: $session.compressLevel) {
-                    ForEach(CompressLevel.allCases) { Text($0.rawValue).tag($0) }
-                }.labelsHidden().pickerStyle(.radioGroup)
+                VStack(spacing: 2) {
+                    ForEach(CompressLevel.allCases) { level in
+                        ChoiceRow(title: level.shortTitle, detail: level.detail, selected: session.compressLevel == level) {
+                            session.compressLevel = level
+                        }
+                    }
+                }
                 Hint(session.compressLevel.note)
             }
         case .imagesToPDF:
@@ -843,7 +982,7 @@ struct ResultBar: View {
                             .buttonStyle(SecondaryButtonStyle())
                         if session.outputs.count == 1 {
                             Button("Open") { NSWorkspace.shared.open(session.outputs[0]) }
-                                .buttonStyle(PrimaryButtonStyle(color: session.tool.color))
+                                .buttonStyle(PrimaryButtonStyle())
                         }
                     }
                 case .failure(let msg):
@@ -857,9 +996,9 @@ struct ResultBar: View {
                     Spacer()
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
             .padding(.vertical, 12)
-            .background(Theme.card)
+            .background(Theme.panel)
             .overlay(Rectangle().fill(Theme.border).frame(height: 1), alignment: .top)
         }
     }

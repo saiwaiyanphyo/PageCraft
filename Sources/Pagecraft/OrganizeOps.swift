@@ -33,7 +33,7 @@ enum OrganizeOps {
             ],
             run: booklet),
         .poster: FeatureSpec(
-            title: "Print PDF as poster", subtitle: "Spread one page across several sheets",
+            title: "Print as poster", subtitle: "Spread one page across several sheets",
             symbol: "square.grid.3x3.topleft.filled", color: Palette.organize, categories: [.organize], action: "Make poster",
             options: [
                 .choice("grid", "Sheets", ["2 × 2", "3 × 3", "4 × 4", "2 × 1", "3 × 2"], "2 × 2"),
@@ -44,7 +44,7 @@ enum OrganizeOps {
             ],
             run: poster),
         .halve: FeatureSpec(
-            title: "Halve PDF pages", subtitle: "Cut double pages (book scans) into single pages",
+            title: "Halve pages", subtitle: "Cut double pages (book scans) into single pages",
             symbol: "rectangle.split.2x1", color: Palette.organize, categories: [.organize], action: "Halve",
             options: [
                 .choice("split", "Cut", ["Down the middle (left | right)", "Across the middle (top / bottom)"]),
@@ -61,7 +61,7 @@ enum OrganizeOps {
             ],
             run: bookmarks),
         .extractImages: FeatureSpec(
-            title: "Extract PDF images", subtitle: "Save the pictures inside a PDF",
+            title: "Extract images", subtitle: "Save the pictures inside a PDF",
             symbol: "photo.on.rectangle", color: Palette.organize, categories: [.organize], action: "Extract images",
             options: [
                 .number("min", "Skip pictures smaller than", 40, 0, 1000, unit: "px"),

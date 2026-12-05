@@ -22,7 +22,7 @@ enum EditOps {
             ],
             run: makeFillable),
         .overlay: FeatureSpec(
-            title: "PDF Overlay", subtitle: "Lay one PDF over another, like letterhead",
+            title: "PDF overlay", subtitle: "Lay one PDF over another, like letterhead",
             symbol: "square.2.layers.3d", color: Palette.edit, categories: [.edit], minFiles: 2, action: "Overlay",
             options: [
                 .info("The first file is the document; the second is laid over it (for example a letterhead)."),
@@ -45,7 +45,7 @@ enum EditOps {
             ],
             run: crop),
         .pageSize: FeatureSpec(
-            title: "Change PDF page size", subtitle: "Put pages on A4, A3, Letter and more",
+            title: "Change page size", subtitle: "Put pages on A4, A3, Letter and more",
             symbol: "arrow.up.left.and.arrow.down.right", color: Palette.edit, categories: [.edit], action: "Change size",
             options: [
                 .choice("paper", "New size", PaperSize.names, "A4"),
