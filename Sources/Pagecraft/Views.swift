@@ -255,7 +255,6 @@ struct HomeView: View {
                 .padding(.bottom, 32)
 
                 if state.category == .all && !searching {
-                    HomeDropBanner().padding(.bottom, 34)
                     ForEach(ToolCategory.allCases.filter { $0 != .all }) { cat in
                         let tools = Tool.allCases.filter { $0.categories.first == cat }
                         if !tools.isEmpty {

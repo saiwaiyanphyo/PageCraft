@@ -109,7 +109,14 @@ extension Tool {
             .htmlToPDF: "chevron.left.forwardslash.chevron.right", .pdfToHTML: "chevron.left.forwardslash.chevron.right",
             .markdownToPDF: "number", .pdfToMarkdown: "number", .emlToPDF: "envelope", .epubToPDF: "book", .pdfToEPUB: "book",
         ]
-        if let s = map[self] { return s }
+        if let s = map[self] {
+            if NSImage(systemSymbolName: s, accessibilityDescription: nil) != nil { return s }
+            // An older or newer macOS may lack a symbol; use a close one that exists.
+            let similar = ["stamp": "seal", "wrench.adjustable": "wrench", "doc.text.image": "doc.richtext",
+                           "checklist": "list.bullet", "viewfinder": "camera.viewfinder"]
+            if let alt = similar[s], NSImage(systemSymbolName: alt, accessibilityDescription: nil) != nil { return alt }
+            return "doc"
+        }
         let name = title.lowercased()
         if name.contains("word") || name.contains("doc") || name.contains("odt") || name.contains("rtf") || name.contains("text") { return "doc.text" }
         if name.contains("powerpoint") || name.contains("ppt") || name.contains("odp") || name.contains("pps") { return "play.rectangle" }
