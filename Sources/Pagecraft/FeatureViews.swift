@@ -230,14 +230,11 @@ struct CreatedPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(session.tool.spec?.livePreview == true ? "Preview" : "Result").font(.system(size: 13, weight: .semibold))
-            if let url = session.previewURL, url.pathExtension.lowercased() == "pdf" {
-                PagesPreview(url: url)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.border))
-            } else if let url = session.previewURL, let img = NSImage(contentsOf: url) {
-                Image(nsImage: img).resizable().interpolation(.none).aspectRatio(contentMode: .fit)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Theme.card))
+            if let url = session.previewURL {
+                FilePreview(url: url).id(url)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Theme.canvas.opacity(0.6)))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Theme.border))
             } else if let r = session.report {
                 ReportPanel(text: r)
             } else {

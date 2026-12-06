@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -543,13 +544,14 @@ struct ToolScreen: View {
                 Group {
                     if tool.accepts == .none {
                         CreatedPanel(session: session)
-                    } else if let report = session.report {
-                        VStack(spacing: 14) {
-                            FileListPanel(session: session).frame(maxHeight: 220)
-                            ReportPanel(text: report)
-                        }
-                    } else {
+                    } else if session.files.isEmpty {
                         FileListPanel(session: session)
+                    } else {
+                        VStack(spacing: 16) {
+                            FileListPanel(session: session)
+                                .frame(height: min(196, 52 + CGFloat(session.files.count) * 50))
+                            PreviewPanel(session: session)
+                        }
                     }
                 }
                 .padding(26)
@@ -559,6 +561,10 @@ struct ToolScreen: View {
                     .frame(width: 300)
             }
             ResultBar(session: session)
+        }
+        .onAppear { session.maybeLivePreview() }
+        .onReceive(session.objectWillChange.debounce(for: .milliseconds(600), scheduler: RunLoop.main)) { _ in
+            session.maybeLivePreview()
         }
     }
 }

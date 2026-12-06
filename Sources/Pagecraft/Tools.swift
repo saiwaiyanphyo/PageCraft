@@ -272,6 +272,16 @@ final class ToolSession: NSObject, ObservableObject {
     /// The newest result shown in the preview (live-preview tools).
     @Published var previewURL: URL?
 
+    // Live preview of files-in tools: what the result will look like before anything is saved.
+    @Published var liveOutputs: [URL] = []
+    @Published var liveReport: String?
+    @Published var liveState: LiveState = .idle
+    var liveSignature = ""
+    var liveGeneration = 0
+    var liveFolder: URL?
+    /// The settings the last saved result was made with.
+    var savedSignature = ""
+
     @Published var files: [InputFile] = []
     @Published var isWorking = false
     @Published var progressText = ""
@@ -395,6 +405,7 @@ final class ToolSession: NSObject, ObservableObject {
     }
 
     func run() {
+        savedSignature = currentSignature()
         if tool.spec != nil { runFeature(); return }
         if let problem = validate() { status = .failure(problem); return }
         guard let folder = effectiveFolder else { return }
